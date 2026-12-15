@@ -2,7 +2,7 @@
   "name": "إحداثيات العدادات | السعودية للطاقة",
   "short_name": "إحداثيات العدادات",
   "description": "البوابة الميدانية للاستعلام وتدقيق إحداثيات التجهيزات والعدادات - قسم تحكم الجهد المنخفض",
-  "start_url": "./MeterLocation.html",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#001F5E",
   "theme_color": "#001F5E",
