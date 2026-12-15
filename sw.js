@@ -1,6 +1,6 @@
 const CACHE_NAME = 'se-meter-loc-v1';
 const ASSETS = [
-  './MeterLocation.html',
+  './index.html',
   './manifest.json',
   './icon-192.svg',
   './icon-512.svg'
