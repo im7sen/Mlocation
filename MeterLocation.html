@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#001F5E">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="إحداثيات العدادات">
+    <meta name="description" content="البحث وتدقيق إحداثيات العدادات - السعودية للطاقة">
+    <title>البحث عن إحداثيات العدادات | السعودية للطاقة</title>
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon-192.svg">
+    <link rel="apple-touch-icon" href="icon-192.svg">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- SheetJS Library for Excel processing -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <style>
+        @font-face {
+          font-family: "SE Heartbeat";
+          src: url("SE-Regular.ttf") format("truetype");
+          font-weight: 400; font-style: normal; font-display: swap;
+        }
+        @font-face {
+          font-family: "SE Heartbeat";
+          src: url("SE-Medium.ttf") format("truetype");
+          font-weight: 500 700; font-style: normal; font-display: swap;
+        }
+        :root {
+          --se-navy: #001F5E;
+          --se-blue: #0027B9;
+          --se-cyan: #3CC2F4;
+          --se-sky: #0B8EE2;
+          --se-green: #00B87A;
+          --ink: #10264A;
+          --muted: #64748B;
+          --surface: #FFFFFF;
+          --canvas: #F4F8FC;
+          --line: #E2EAF2;
+          --bg-color: #F4F8FC;
+          --card-bg: #FFFFFF;
+          --accent-blue: #0027B9;
+          --accent-blue-hover: #001746;
+          --accent-amber: #d97706;
+          --accent-amber-hover: #b45309;
+          --accent-purple: #7c3aed;
+          --accent-purple-hover: #6d28d9;
+          --accent-green: #00B87A;
+          --accent-red: #dc2626;
+          --text-main: #10264A;
+          --text-muted: #64748B;
+          --border-color: #E2EAF2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "SE Heartbeat", "Segoe UI", Tahoma, Arial, sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background:
+                radial-gradient(ellipse at 7% 12%, rgba(60,194,244,.10), transparent 32%),
+                radial-gradient(ellipse at 92% 85%, rgba(0,184,122,.07), transparent 28%),
+                var(--canvas);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .topline {
+          width: 100%;
+          height: 5px;
+          background: linear-gradient(90deg, var(--se-green), var(--se-cyan), var(--se-blue), var(--se-navy));
+        }
+
+        .site-header {
+          position: relative;
+          overflow: hidden;
+          color: white;
+          background: linear-gradient(112deg, #001746 0%, #001F5E 52%, #063C9B 100%);
+          padding: 22px max(24px, calc((100% - 1160px)/2)) 28px;
+          width: 100%;
+          margin-bottom: 20px;
+        }
+        .site-header::before, .site-header::after {
+          content: "";
+          position: absolute;
+          pointer-events: none;
+          border: 1px solid rgba(60,194,244,.24);
+          border-radius: 48% 52% 62% 38%;
+          transform: rotate(-24deg);
+        }
+        .site-header::before {
+          width: 470px; height: 210px; left: -110px; top: -120px;
+          box-shadow: 0 0 0 22px rgba(60,194,244,.035), 0 0 0 48px rgba(60,194,244,.025);
+        }
+        .site-header::after {
+          width: 420px; height: 190px; right: -150px; bottom: -150px;
+          border-color: rgba(0,255,101,.18);
+          box-shadow: 0 0 0 24px rgba(0,255,101,.025), 0 0 0 52px rgba(60,194,244,.025);
+        }
+        .header-inner {
+          position: relative; z-index: 1;
+          max-width: 1160px; margin: 0 auto;
+          display: flex; align-items: center; justify-content: space-between; gap: 15px;
+        }
+        .brand {
+          display: flex; align-items: center; gap: 14px; min-width: 0;
+        }
+        .brand img {
+          display: block; width: 76px; height: auto; max-height: 54px;
+          object-fit: contain; filter: brightness(0) invert(1);
+        }
+        .brand-divider { width: 1px; height: 40px; background: rgba(255,255,255,.28); }
+        .brand-label { display: grid; gap: 3px; }
+        .brand-label strong { font-size: 16px; font-weight: 700; }
+        .brand-label span { font-size: 12px; color: rgba(255,255,255,.75); }
+        .header-actions {
+          display: flex; align-items: center; gap: 8px;
+        }
+        .header-tag {
+          border: 1px solid rgba(255,255,255,.24);
+          color: rgba(255,255,255,.92);
+          border-radius: 999px; padding: 7px 14px;
+          font-size: 12px; white-space: nowrap;
+          background: rgba(255,255,255,.08);
+          backdrop-filter: blur(8px);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 840px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding: 0 15px;
+            flex: 1;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 7px 24px rgba(0,31,94,.045);
+        }
+
+        /* User Status Bar */
+        .user-bar {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .sync-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: #e0f2fe;
+            color: #0369a1;
+            font-weight: 700;
+        }
+
+        /* Auth Screen */
+        .auth-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+            background: var(--bg-color);
+            padding: 5px;
+            border-radius: 12px;
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .auth-tab.active {
+            background: var(--card-bg);
+            color: var(--accent-blue);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-wrapper i.lead-icon {
+            position: absolute;
+            right: 15px;
+            color: var(--accent-blue);
+            font-size: 1.1rem;
+        }
+        .clear-btn {
+            position: absolute;
+            left: 12px;
+            background: #e2e8f0;
+            border: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            color: #475569;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+        .clear-btn:hover { background: #cbd5e1; }
+
+        input[type="text"], input[type="number"], input[type="password"], input[type="url"], select, textarea {
+            width: 100%;
+            padding: 12px 42px 12px 38px;
+            background-color: var(--bg-color);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+        .plain-input {
+            padding: 11px 14px !important;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 4px rgba(0, 39, 185, 0.12);
+        }
+
+        .suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            max-height: 240px;
+            overflow-y: auto;
+            z-index: 1000;
+            margin-top: 5px;
+            display: none;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+        .suggestion-item {
+            padding: 12px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-main);
+        }
+        .suggestion-item:last-child { border-bottom: none; }
+        .suggestion-item:hover { background-color: var(--bg-color); color: var(--accent-blue); }
+
+        /* Multi-coordinates selector tabs */
+        .multi-coords-bar {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 12px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .multi-coords-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #1e40af;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .coord-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .coord-pill {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 2px solid #cbd5e1;
+            background: #fff;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .coord-pill.active {
+            border-color: var(--accent-blue);
+            background: var(--accent-blue);
+            color: #fff;
+        }
+
+        .result-panel {
+            display: none;
+            flex-direction: column;
+            gap: 15px;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .meter-status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .meter-id {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+            letter-spacing: 0.5px;
+        }
+
+        .badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .badge-success { background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .badge-danger { background-color: #fee2e2; color: var(--accent-red); border: 1px solid #fecaca; }
+        .badge-info { background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+
+        .coords-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .coord-box {
+            background-color: var(--bg-color);
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+        .coord-label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
+        .coord-val { font-size: 1.1rem; font-weight: 700; color: var(--text-main); direction: ltr; text-align: right; }
+
+        .actions-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .btn-sm { padding: 7px 12px; font-size: 0.82rem; min-width: auto; flex: none; }
+        .btn-copy { background-color: #334155; color: #fff; }
+        .btn-copy:hover { background-color: #1e293b; }
+        .btn-gmaps { background-color: var(--accent-blue); color: #fff; }
+        .btn-gmaps:hover { background-color: var(--accent-blue-hover); }
+        .btn-nav { background-color: var(--accent-green); color: #fff; }
+        .btn-nav:hover { background-color: #059669; }
+        .btn-share { background-color: var(--accent-purple); color: #fff; }
+        .btn-share:hover { background-color: var(--accent-purple-hover); }
+        .btn-template { background-color: var(--accent-amber); color: #fff; }
+        .btn-template:hover { background-color: var(--accent-amber-hover); }
+        .btn-warn { background-color: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+        .btn-warn:hover { background-color: #fde68a; }
+        .btn-reset { background-color: #fee2e2; color: var(--accent-red); border: 1px solid #fecaca; }
+        .btn-reset:hover { background-color: #fecaca; }
+        .btn-outline { background: #fff; border: 1px solid var(--border-color); color: var(--text-main); }
+        .btn-outline:hover { background: var(--bg-color); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+
+        /* Field Verification Box */
+        .field-verify-box {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .suggest-form {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            background: #fff;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        #map-container {
+            width: 100%;
+            height: 340px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+        }
+        #googleMapFrame { width: 100%; height: 100%; border: 0; }
+
+        /* Admin Tabs & Lists */
+        .admin-section-title {
+            font-weight: 800;
+            color: var(--se-navy);
+            font-size: 1rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--line);
+            padding-bottom: 8px;
+        }
+        .admin-list-item {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* Footer with Copyright */
+        .site-footer {
+            width: 100%;
+            margin-top: 35px;
+            padding: 18px 15px;
+            background: #001746;
+            color: rgba(255,255,255,0.88);
+            text-align: center;
+            font-size: 0.88rem;
+            border-top: 3px solid var(--se-cyan);
+        }
+        .site-footer a {
+            color: var(--se-cyan);
+            text-decoration: none;
+            font-weight: 700;
+            direction: ltr;
+            display: inline-block;
+        }
+        .site-footer a:hover { text-decoration: underline; }
+
+        .toast {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%) translateY(120px);
+            background-color: var(--se-navy);
+            color: #fff;
+            padding: 11px 24px;
+            border-radius: 30px;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 3000;
+            text-align: center;
+            max-width: 90%;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 650px) {
+          .site-header { padding: 18px 16px 22px; }
+          .brand { gap: 10px; }
+          .brand img { width: 60px; }
+          .brand-label strong { font-size: 14px; }
+          .brand-label span { font-size: 10px; }
+          .header-tag { display: none; }
+          .coords-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="topline"></div>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand">
+                <img
+                  src="https://www.se.com.sa/-/media/sec-jss-app/sec-new-logo/logo-min-ar.ashx?h=40&iar=0&w=62&hash=F9220C9B93A9D531FEB8F94A0840F29C"
+                  alt="شعار السعودية للطاقة"
+                  onerror="this.style.display='none'"
+                >
+                <span class="brand-divider" aria-hidden="true"></span>
+                <div class="brand-label">
+                    <strong>قسم تحكم الجهد المنخفض</strong>
+                    <span>السعودية للطاقة&nbsp; | &nbsp;إحداثيات العدادات والمواقع</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="installPwaBtn" class="header-tag" style="cursor:pointer; display:none; border-color: var(--se-cyan);">
+                    <i class="fa-solid fa-download"></i> تثبيت التطبيق
+                </button>
+                <div class="header-tag">البوابة الميدانية</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- شريط ربط السحابة وحالة المستخدم -->
+        <div class="user-bar" id="topStatusBar">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span id="syncStatusBadge" class="sync-badge">
+                    <i class="fa-solid fa-database"></i> وضع محلي
+                </span>
+                <span id="loggedUserDisplay" style="font-weight:700; color:var(--se-navy);"></span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button id="syncNowBtn" class="btn btn-sm btn-outline" title="مزامنة مع Google Sheets">
+                    <i class="fa-solid fa-rotate"></i> تحديث
+                </button>
+                <button id="logoutBtn" class="btn btn-sm btn-reset" style="display:none;">
+                    <i class="fa-solid fa-right-from-bracket"></i> خروج
+                </button>
+                <a href="index.html" style="color: var(--accent-blue); font-weight: 700; text-decoration: none; font-size:0.85rem;">&larr; الرئيسية</a>
+            </div>
+        </div>
+
+        <!-- بطاقة إعداد رابط Google Apps Script (تظهر عند الحاجة أو من الأدمن) -->
+        <div id="apiConfigBox" class="card" style="border-right: 4px solid var(--se-cyan);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <strong style="color:var(--se-navy); font-size:0.95rem;"><i class="fa-solid fa-cloud"></i> رابط ربط قاعدة البيانات (Google Apps Script Web App)</strong>
+                <button id="toggleApiBoxBtn" class="btn btn-sm btn-outline">إخفاء</button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="url" id="apiUrlInput" class="plain-input" placeholder="الصق رابط Web App URL هنا (https://script.google.com/macros/s/.../exec)" style="flex:1; min-width:220px; direction:ltr; font-size:0.85rem;">
+                <button id="saveApiUrlBtn" class="btn btn-sm btn-gmaps"><i class="fa-solid fa-link"></i> حفظ والاتصال</button>
+            </div>
+            <p style="font-size:0.78rem; color:var(--text-muted); margin-top:6px;">
+                يُحفظ الرابط تلقائياً في التطبيق لمزامنة المستخدمين والموافقات والإحداثيات مع Google Sheets.
+            </p>
+        </div>
+
+        <!-- 1. شاشة تسجيل الدخول والتسجيل بالرقم الوظيفي -->
+        <div id="authCard" class="card">
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">
+                    <i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول
+                </button>
+                <button class="auth-tab" id="tabRegisterBtn" onclick="switchAuthTab('register')">
+                    <i class="fa-solid fa-user-plus"></i> طلب حساب جديد
+                </button>
+            </div>
+
+            <!-- نموذج تسجيل الدخول -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmpId">الرقم الوظيفي:</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-id-badge lead-icon"></i>
+                        <input type="text" id="loginEmpId" placeholder="أدخل رقمك الوظيفي (مثال: 75512)" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">كلمة المرور:</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock lead-icon"></i>
+                        <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-gmaps" style="width:100%;" id="loginSubmitBtn">
+                    <i class="fa-solid fa-unlock-keyhole"></i> دخول للنظام
+                </button>
+            </form>
+
+            <!-- نموذج إنشاء حساب جديد -->
+            <form id="registerForm" style="display:none;">
+                <div class="form-group">
+                    <label for="regEmpId">الرقم الوظيفي:</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-id-badge lead-icon"></i>
+                        <input type="text" id="regEmpId" placeholder="أدخل رقمك الوظيفي" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="regName">الاسم (اختياري):</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user lead-icon"></i>
+                        <input type="text" id="regName" placeholder="الاسم الثلاثي أو اللقب">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">اختر كلمة المرور:</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-key lead-icon"></i>
+                        <input type="password" id="regPassword" placeholder="اختر كلمة مرور خاصة بك" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="regPasswordConfirm">تأكيد كلمة المرور:</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-check-double lead-icon"></i>
+                        <input type="password" id="regPasswordConfirm" placeholder="أعد إدخال كلمة المرور" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-nav" style="width:100%;" id="regSubmitBtn">
+                    <i class="fa-solid fa-paper-plane"></i> إرسال طلب التسجيل للمسؤول
+                </button>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:8px; text-align:center;">
+                    بعد إرسال الطلب، سيظهر رقمك الوظيفي في لوحة المسؤول لاعتماده وتفعيل دخولك.
+                </p>
+            </form>
+        </div>
+
+        <!-- 2. واجهة التطبيق الرئيسية (تظهر بعد تسجيل الدخول) -->
+        <div id="appMainSection" style="display:none; flex-direction:column; gap:18px;">
+
+            <!-- شريط التبديل بين واجهة البحث ولوحة الأدمن (يظهر للأدمن فقط) -->
+            <div id="adminSwitchBar" style="display:none; gap:10px;">
+                <button id="showUserViewBtn" class="btn btn-gmaps" onclick="toggleMainView('user')">
+                    <i class="fa-solid fa-magnifying-glass-location"></i> واجهة البحث الميداني
+                </button>
+                <button id="showAdminViewBtn" class="btn btn-outline" onclick="toggleMainView('admin')">
+                    <i class="fa-solid fa-user-shield"></i> لوحة تحكم المسؤول
+                    <span id="adminPendingCountBadge" class="badge badge-danger" style="padding:2px 8px; font-size:0.75rem; display:none;">0</span>
+                </button>
+            </div>
+
+            <!-- أ) واجهة المستخدم العادي / البحث الميداني -->
+            <div id="userSearchView" style="display:flex; flex-direction:column; gap:18px;">
+                <div class="card">
+                    <div class="search-box" style="position:relative;">
+                        <label for="searchInput" style="display:block; margin-bottom:8px; font-weight:700;">
+                            <i class="fa-solid fa-barcode" style="color: var(--accent-blue);"></i> أدخل رقم التجهيزات / الموقع الوظيفي:
+                        </label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-magnifying-glass lead-icon"></i>
+                            <input type="text" id="searchInput" placeholder="مثال: 5011746992..." autocomplete="off">
+                            <button type="button" id="clearSearchBtn" class="clear-btn" title="مسح البحث">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <div id="suggestions" class="suggestions"></div>
+                    </div>
+                </div>
+
+                <!-- بطاقة النتائج والخريطة -->
+                <div id="resultCard" class="card result-panel">
+                    <div class="meter-status-header">
+                        <div>
+                            <span style="font-size: 0.82rem; color: var(--text-muted); display: block;">رقم التجهيزات / الموقع الوظيفي</span>
+                            <span id="displayMeterId" class="meter-id">--</span>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                            <span id="verifiedCountBadge" class="badge badge-info" style="display:none;">
+                                <i class="fa-solid fa-user-check"></i> <span id="verifiedCountText">0</span> تأكيدات
+                            </span>
+                            <span id="statusBadge" class="badge badge-success">
+                                <i class="fa-solid fa-shield-check"></i> صالحة
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- شريط تعدد الإحداثيات لنفس الموقع الوظيفي -->
+                    <div id="multiCoordsBar" class="multi-coords-bar">
+                        <div class="multi-coords-title">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span id="multiCoordsLabel">تتوفر عدة إحداثيات مسجلة لهذا الموقع الوظيفي (اختر للمعاينة):</span>
+                        </div>
+                        <div id="coordPillsContainer" class="coord-pills"></div>
+                    </div>
+
+                    <div id="coordMetaInfo" style="font-size:0.82rem; color:var(--text-muted); display:flex; gap:15px; flex-wrap:wrap;"></div>
+
+                    <div class="coords-grid">
+                        <div class="coord-box">
+                            <div class="coord-label"><i class="fa-solid fa-arrows-left-right"></i> خط الطول (X / Longitude)</div>
+                            <div id="displayX" class="coord-val">--</div>
+                        </div>
+                        <div class="coord-box">
+                            <div class="coord-label"><i class="fa-solid fa-arrows-up-down"></i> خط العرض (Y / Latitude)</div>
+                            <div id="displayY" class="coord-val">--</div>
+                        </div>
+                    </div>
+
+                    <div class="actions-group">
+                        <button id="copyBtn" class="btn btn-copy"><i class="fa-regular fa-copy"></i> نسخ</button>
+                        <button id="shareBtn" class="btn btn-share"><i class="fa-solid fa-share-nodes"></i> مشاركة</button>
+                        <a id="gmapsBtn" target="_blank" class="btn btn-gmaps"><i class="fa-solid fa-map"></i> الخرائط</a>
+                        <a id="navBtn" target="_blank" class="btn btn-nav"><i class="fa-solid fa-route"></i> ملاحة</a>
+                    </div>
+
+                    <!-- قسم تأكيد الفني لصحة الإحداثية أو إرسال إحداثية صحيحة -->
+                    <div class="field-verify-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <strong style="font-size:0.9rem; color:var(--se-navy);">
+                                <i class="fa-solid fa-clipboard-check"></i> التحقق الميداني من الإحداثية:
+                            </strong>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button id="confirmCoordBtn" class="btn btn-sm btn-nav">
+                                    <i class="fa-solid fa-circle-check"></i> الإحداثية صحيحة
+                                </button>
+                                <button id="openSuggestFormBtn" class="btn btn-sm btn-warn">
+                                    <i class="fa-solid fa-location-crosshairs"></i> غير صحيحة / إرسال إحداثية بديلة
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- نموذج التقاط وإرسال إحداثية صحيحة للمسؤول -->
+                        <div id="suggestCoordForm" class="suggest-form">
+                            <strong style="font-size:0.88rem; color:var(--accent-amber);">
+                                <i class="fa-solid fa-satellite-dish"></i> إرسال إحداثية صحيحة لاعتمادها من المسؤول:
+                            </strong>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" id="getGpsBtn" class="btn btn-sm btn-gmaps">
+                                    <i class="fa-solid fa-location-arrow"></i> التقاط موقعي الحالي (GPS)
+                                </button>
+                                <input type="text" id="pasteCoordsInput" class="plain-input" placeholder="أو الصق الإحداثيات هنا (مثال: 25.3895, 49.7710)" style="flex:1; min-width:200px; font-size:0.85rem; direction:ltr;">
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <input type="number" id="suggX" class="plain-input" placeholder="خط الطول (X)" step="any" style="flex:1; min-width:120px;">
+                                <input type="number" id="suggY" class="plain-input" placeholder="خط العرض (Y)" step="any" style="flex:1; min-width:120px;">
+                            </div>
+                            <input type="text" id="suggNotes" class="plain-input" placeholder="ملاحظة ميدانية (مثال: بجانب المحول / مدخل المبنى الشمالي)" style="font-size:0.85rem;">
+                            <div style="display:flex; gap:8px; justify-content:flex-end;">
+                                <button type="button" id="cancelSuggestBtn" class="btn btn-sm btn-outline">إلغاء</button>
+                                <button type="button" id="submitSuggestBtn" class="btn btn-sm btn-nav">
+                                    <i class="fa-solid fa-paper-plane"></i> إرسال للاعتماد
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Google Maps Embed Preview -->
+                    <div id="map-container">
+                        <iframe id="googleMapFrame" loading="lazy" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ب) لوحة تحكم المسؤول (Admin Dashboard) -->
+            <div id="adminDashboardView" style="display:none; flex-direction:column; gap:18px;">
+
+                <!-- 1. طلبات تسجيل الموظفين بانتظار الموافقة -->
+                <div class="card">
+                    <div class="admin-section-title">
+                        <span><i class="fa-solid fa-user-clock" style="color:var(--accent-amber);"></i> طلبات تفعيل الحسابات (الرقم الوظيفي)</span>
+                        <button class="btn btn-sm btn-outline" onclick="loadAdminPanelData()"><i class="fa-solid fa-rotate"></i> تحديث</button>
+                    </div>
+                    <div id="pendingUsersList" style="font-size:0.88rem; color:var(--text-muted);">لا توجد طلبات معلقة حالياً.</div>
+                </div>
+
+                <!-- 2. الإحداثيات المقترحة من الفنيين في الميدان -->
+                <div class="card">
+                    <div class="admin-section-title">
+                        <span><i class="fa-solid fa-map-pin" style="color:var(--accent-green);"></i> إحداثيات مقترحة من الفنيين للاعتماد</span>
+                    </div>
+                    <div id="pendingSuggestionsList" style="font-size:0.88rem; color:var(--text-muted);">لا توجد إحداثيات مقترحة بانتظار الاعتماد.</div>
+                </div>
+
+                <!-- 3. إدارة ملفات البيانات والتمبلت -->
+                <div class="card">
+                    <div class="admin-section-title">
+                        <span><i class="fa-solid fa-file-excel" style="color:var(--accent-blue);"></i> استيراد وتصدير البيانات والتمبلت</span>
+                    </div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+                        <button id="downloadTemplateBtn" class="btn btn-template">
+                            <i class="fa-solid fa-cloud-arrow-down"></i> تحميل تمبلت Excel
+                        </button>
+                        <label class="btn btn-gmaps" style="cursor:pointer; margin:0;">
+                            <i class="fa-solid fa-file-import"></i> استيراد ملف Excel / CSV
+                            <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" style="display:none;">
+                        </label>
+                        <button id="exportBtn" class="btn btn-share">
+                            <i class="fa-solid fa-file-export"></i> تصدير كافة البيانات
+                        </button>
+                    </div>
+
+                    <!-- إضافة إحداثية فردية -->
+                    <div style="border-top:1px solid var(--border-color); padding-top:12px;">
+                        <strong style="font-size:0.88rem; color:var(--se-navy); display:block; margin-bottom:8px;">
+                            <i class="fa-solid fa-plus-circle"></i> إضافة إحداثية لموقع وظيفي (يدعم تعدد الإحداثيات لنفس الرقم):
+                        </strong>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <input type="text" id="manualId" class="plain-input" placeholder="رقم التجهيزات" style="flex:1; min-width:130px;">
+                            <input type="number" id="manualX" class="plain-input" placeholder="خط الطول (X)" step="any" style="flex:1; min-width:110px;">
+                            <input type="number" id="manualY" class="plain-input" placeholder="خط العرض (Y)" step="any" style="flex:1; min-width:110px;">
+                            <input type="text" id="manualNotes" class="plain-input" placeholder="ملاحظة (اختياري)" style="flex:1; min-width:130px;">
+                            <button id="addManualBtn" class="btn btn-nav" style="flex:0 0 110px;">
+                                <i class="fa-solid fa-check"></i> إضافة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. مسارات الملفات المرجعية المطلوبة -->
+                <div class="card">
+                    <div class="admin-section-title">
+                        <span><i class="fa-solid fa-folder-open" style="color:var(--accent-purple);"></i> مسارات وروابط الملفات المرجعية</span>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size:0.85rem;">مسار ملف Excel الرئيسي (المحلي أو OneDrive):</label>
+                        <div style="display:flex; gap:8px;">
+                            <input type="text" id="settingExcelPath" class="plain-input" placeholder="مثال: D:\Operations\Meters_Master.xlsx أو رابط OneDrive" style="direction:ltr; font-size:0.85rem;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="copyTextValue('settingExcelPath')">نسخ</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size:0.85rem;">رابط ملف Google Sheets المباشر:</label>
+                        <div style="display:flex; gap:8px;">
+                            <input type="url" id="settingSheetUrl" class="plain-input" placeholder="https://docs.google.com/spreadsheets/d/..." style="direction:ltr; font-size:0.85rem;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="openUrlValue('settingSheetUrl')">فتح</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size:0.85rem;">ملاحظات / مسارات إضافية للتحديث:</label>
+                        <textarea id="settingExtraPaths" class="plain-input" rows="2" placeholder="اكتب أي مسارات ملفات أخرى أو تعليمات التحديث الدوري..."></textarea>
+                    </div>
+                    <button id="saveAdminSettingsBtn" class="btn btn-gmaps">
+                        <i class="fa-solid fa-floppy-disk"></i> حفظ المسارات في السحابة
+                    </button>
+                </div>
+
+                <!-- 5. إدارة الحسابات المعتمدة وتغيير كلمة السر -->
+                <div class="card">
+                    <div class="admin-section-title">
+                        <span><i class="fa-solid fa-users-gear"></i> المستخدمون المعتمدون وإعدادات الأمان</span>
+                    </div>
+                    <div id="approvedUsersList" style="margin-bottom:14px; font-size:0.85rem;"></div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; border-top:1px solid var(--border-color); padding-top:12px;">
+                        <button id="changeMyPassBtn" class="btn btn-copy">
+                            <i class="fa-solid fa-key"></i> تغيير كلمة مروري
+                        </button>
+                        <button id="showApiSettingsBtn" class="btn btn-outline">
+                            <i class="fa-solid fa-link"></i> تعديل رابط Web App
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- الفوتر وحقوق التصميم -->
+    <footer class="site-footer">
+        <div>
+            تم التصميم والتطوير بواسطة: <strong>75512</strong> &nbsp;|&nbsp;
+            <a href="mailto:ayjubaili@se.com.sa">ayjubaili@se.com.sa</a>
+        </div>
+        <div style="font-size:0.76rem; color:rgba(255,255,255,0.65); margin-top:4px;">
+            قسم تحكم الجهد المنخفض - السعودية للطاقة
+        </div>
+    </footer>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ================= PWA Service Worker & Install Prompt =================
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+
+        let deferredPrompt;
+        const installPwaBtn = document.getElementById('installPwaBtn');
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installPwaBtn.style.display = 'inline-block';
+        });
+        installPwaBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            installPwaBtn.style.display = 'none';
+        });
+
+        // ================= Default Fallback Data =================
+        const defaultData = [
+            { row_id: "DEF-1", id: "5011746992", x: 49.771015451768, y: 25.389549467601, source: "أساسي", notes: "الموقع الرئيسي", verified_count: 2 },
+            { row_id: "DEF-2", id: "5011746992", x: 49.771250000000, y: 25.389710000000, source: "ميداني", notes: "بوابة الخدمة الجانبية", verified_count: 1 },
+            { row_id: "DEF-3", id: "5011684222", x: 49.687342643738, y: 25.422191118711, source: "أساسي", notes: "", verified_count: 0 },
+            { row_id: "DEF-4", id: "5001139434", x: 49.552640460000, y: 25.367863020000, source: "أساسي", notes: "", verified_count: 0 },
+            { row_id: "DEF-5", id: "5011781552", x: 0, y: 0, source: "أساسي", notes: "", verified_count: 0 }
+        ];
+
+        // ================= IndexedDB Helper for Large Datasets =================
+        const DB_NAME = 'SEC_MeterLocation_DB';
+        const STORE_NAME = 'meters';
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME, { keyPath: 'row_id' });
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function saveMetersToIDB(records) {
+            const db = await openDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const store = tx.objectStore(STORE_NAME);
+                store.clear();
+                records.forEach((r, idx) => {
+                    if (!r.row_id) r.row_id = 'LOC-' + idx + '-' + r.id;
+                    store.put(r);
+                });
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function loadMetersFromIDB() {
+            const db = await openDB();
+            return new Promise((resolve) => {
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const store = tx.objectStore(STORE_NAME);
+                const req = store.getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => resolve([]);
+            });
+        }
+
+        // ================= Global State =================
+        let rawData = [];
+        let currentUser = JSON.parse(sessionStorage.getItem('sec_current_user') || 'null');
+        let currentMeterGroup = [];
+        let selectedRecord = null;
+
+        const DEFAULT_API_URL = localStorage.getItem('sec_apps_script_url') || '';
+
+        // ================= Helpers =================
+        function showToast(msg, duration = 3000) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), duration);
+        }
+
+        async function sha256(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function getApiUrl() {
+            return (localStorage.getItem('sec_apps_script_url') || '').trim();
+        }
+
+        async function apiPost(payload) {
+            const url = getApiUrl();
+            if (!url) throw new Error('يرجى إدخال رابط Google Apps Script Web App أولاً.');
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+            return await res.json();
+        }
+
+        async function apiGet(action) {
+            const url = getApiUrl();
+            if (!url) throw new Error('لم يتم ضبط رابط السحابة.');
+            const sep = url.includes('?') ? '&' : '?';
+            const res = await fetch(`${url}${sep}action=${encodeURIComponent(action)}`);
+            return await res.json();
+        }
+
+        // ================= Initialization =================
+        async function initApp() {
+            const savedUrl = getApiUrl();
+            document.getElementById('apiUrlInput').value = savedUrl;
+            if (savedUrl) {
+                document.getElementById('apiConfigBox').style.display = 'none';
+            }
+
+            const cached = await loadMetersFromIDB();
+            rawData = cached.length > 0 ? cached : defaultData;
+
+            if (currentUser) {
+                enterAppSession(currentUser);
+            }
+
+            if (savedUrl) {
+                syncDataFromCloud(true);
+            }
+        }
+
+        document.getElementById('saveApiUrlBtn').onclick = () => {
+            const val = document.getElementById('apiUrlInput').value.trim();
+            if (!val) {
+                showToast('⚠️ الرجاء لصق رابط Web App الصحيح.');
+                return;
+            }
+            localStorage.setItem('sec_apps_script_url', val);
+            document.getElementById('apiConfigBox').style.display = 'none';
+            showToast('✅ تم حفظ الرابط وجاري المزامنة...');
+            syncDataFromCloud();
+        };
+
+        document.getElementById('toggleApiBoxBtn').onclick = () => {
+            document.getElementById('apiConfigBox').style.display = 'none';
+        };
+
+        document.getElementById('showApiSettingsBtn').onclick = () => {
+            document.getElementById('apiConfigBox').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        async function syncDataFromCloud(silent = false) {
+            const url = getApiUrl();
+            const badge = document.getElementById('syncStatusBadge');
+            if (!url) {
+                badge.innerHTML = '<i class="fa-solid fa-database"></i> وضع محلي (غير مربوط)';
+                return;
+            }
+            badge.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري المزامنة...';
+            try {
+                const res = await apiGet('getData');
+                if (res.status === 'success' && Array.isArray(res.meters)) {
+                    rawData = res.meters.length > 0 ? res.meters : defaultData;
+                    await saveMetersToIDB(rawData);
+                    badge.innerHTML = `<i class="fa-solid fa-cloud-check"></i> متصل (${rawData.length.toLocaleString()} سجل)`;
+                    badge.style.background = '#dcfce7';
+                    badge.style.color = '#15803d';
+                    if (!silent) showToast('✅ تم تحديث البيانات من Google Sheets بنجاح!');
+                } else {
+                    throw new Error(res.message || 'خطأ في الاستجابة');
+                }
+            } catch (err) {
+                badge.innerHTML = '<i class="fa-solid fa-wifi"></i> نسخة مخزنة محلياً';
+                badge.style.background = '#fef3c7';
+                badge.style.color = '#b45309';
+                if (!silent) showToast('⚠️ تعذر الاتصال بالسحابة، يتم العمل على النسخة المحفوظة.');
+            }
+        }
+
+        document.getElementById('syncNowBtn').onclick = () => {
+            syncDataFromCloud(false);
+            if (currentUser && currentUser.role === 'admin') loadAdminPanelData();
+        };
+
+        // ================= Auth (Login & Registration) =================
+        window.switchAuthTab = function(tab) {
+            document.getElementById('tabLoginBtn').classList.toggle('active', tab === 'login');
+            document.getElementById('tabRegisterBtn').classList.toggle('active', tab === 'register');
+            document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+            document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+        };
+
+        document.getElementById('loginForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const empId = document.getElementById('loginEmpId').value.trim();
+            const pass = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginSubmitBtn');
+
+            if (!getApiUrl()) {
+                // وضع الطوارئ المحلي للأدمن الرئيسي 75512 إذا لم يُربط الرابط بعد
+                if (empId === '75512' && pass === 'Aff94300') {
+                    const fallbackAdmin = { emp_id: '75512', name: 'المسؤول الرئيسي (محلي)', role: 'admin' };
+                    sessionStorage.setItem('sec_current_user', JSON.stringify(fallbackAdmin));
+                    enterAppSession(fallbackAdmin);
+                    showToast('✅ تم الدخول بوضع المسؤول المحلي. اربط رابط Web App لتفعيل المزامنة.');
+                    return;
+                }
+                showToast('⚠️ يرجى ربط رابط Google Apps Script في الأعلى أولاً.');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التحقق...';
+            try {
+                const passHash = await sha256(pass);
+                const res = await apiPost({ action: 'login', emp_id: empId, password_hash: passHash });
+                if (res.status === 'success') {
+                    currentUser = res.user;
+                    sessionStorage.setItem('sec_current_user', JSON.stringify(currentUser));
+                    enterAppSession(currentUser);
+                    showToast(`مرحباً بك، ${currentUser.name || currentUser.emp_id}`);
+                } else {
+                    alert(res.message);
+                }
+            } catch (err) {
+                alert('تعذر الاتصال بالخادم: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-unlock-keyhole"></i> دخول للنظام';
+            }
+        };
+
+        document.getElementById('registerForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const empId = document.getElementById('regEmpId').value.trim();
+            const name = document.getElementById('regName').value.trim();
+            const pass = document.getElementById('regPassword').value;
+            const confirmPass = document.getElementById('regPasswordConfirm').value;
+
+            if (pass !== confirmPass) {
+                alert('كلمة المرور وتأكيدها غير متطابقين!');
+                return;
+            }
+            if (!getApiUrl()) {
+                alert('يرجى ضبط رابط Google Apps Script Web App في أعلى الصفحة أولاً.');
+                return;
+            }
+
+            const btn = document.getElementById('regSubmitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري إرسال الطلب...';
+            try {
+                const passHash = await sha256(pass);
+                const res = await apiPost({
+                    action: 'register',
+                    emp_id: empId,
+                    name: name,
+                    password_hash: passHash
+                });
+                alert(res.message);
+                if (res.status === 'success') {
+                    document.getElementById('registerForm').reset();
+                    switchAuthTab('login');
+                }
+            } catch (err) {
+                alert('خطأ أثناء التسجيل: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> إرسال طلب التسجيل للمسؤول';
+            }
+        };
+
+        function enterAppSession(user) {
+            currentUser = user;
+            document.getElementById('authCard').style.display = 'none';
+            document.getElementById('appMainSection').style.display = 'flex';
+            document.getElementById('logoutBtn').style.display = 'inline-flex';
+            document.getElementById('loggedUserDisplay').innerHTML =
+                `<i class="fa-solid fa-user-check" style="color:var(--accent-green);"></i> ${user.name || user.emp_id} (${user.emp_id})`;
+
+            if (user.role === 'admin') {
+                document.getElementById('adminSwitchBar').style.display = 'flex';
+                loadAdminPanelData();
+            } else {
+                document.getElementById('adminSwitchBar').style.display = 'none';
+            }
+        }
+
+        document.getElementById('logoutBtn').onclick = () => {
+            sessionStorage.removeItem('sec_current_user');
+            currentUser = null;
+            document.getElementById('appMainSection').style.display = 'none';
+            document.getElementById('authCard').style.display = 'block';
+            document.getElementById('logoutBtn').style.display = 'none';
+            document.getElementById('loggedUserDisplay').textContent = '';
+        };
+
+        window.toggleMainView = function(view) {
+            const isUser = view === 'user';
+            document.getElementById('userSearchView').style.display = isUser ? 'flex' : 'none';
+            document.getElementById('adminDashboardView').style.display = isUser ? 'none' : 'flex';
+            document.getElementById('showUserViewBtn').className = isUser ? 'btn btn-gmaps' : 'btn btn-outline';
+            document.getElementById('showAdminViewBtn').className = isUser ? 'btn btn-outline' : 'btn btn-gmaps';
+            if (!isUser) loadAdminPanelData();
+        };
+
+        // ================= Search & Multi-Coordinate Selection =================
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const suggestionsEl = document.getElementById('suggestions');
+
+        searchInput.addEventListener('input', function() {
+            const val = this.value.trim();
+            clearSearchBtn.style.display = val ? 'flex' : 'none';
+            if (!val) {
+                suggestionsEl.style.display = 'none';
+                return;
+            }
+
+            // تجميع السجلات حسب رقم التجهيزات (لدعم تعدد الإحداثيات لنفس الرقم)
+            const grouped = new Map();
+            for (const item of rawData) {
+                if (item.id && item.id.includes(val)) {
+                    if (!grouped.has(item.id)) grouped.set(item.id, []);
+                    grouped.get(item.id).push(item);
+                }
+                if (grouped.size >= 25) break;
+            }
+
+            if (grouped.size > 0) {
+                let html = '';
+                grouped.forEach((items, meterId) => {
+                    const validItems = items.filter(i => i.x !== 0 && i.y !== 0);
+                    const countLabel = items.length > 1 ? `<span class="badge badge-info" style="padding:2px 8px; font-size:0.75rem;">${items.length} إحداثيات</span>` : '';
+                    const statusHtml = validItems.length > 0
+                        ? `<span style="font-size:0.8rem; color:var(--accent-green);"><i class="fa-solid fa-circle-check"></i> صالحة</span>`
+                        : `<span style="font-size:0.8rem; color:var(--accent-red);"><i class="fa-solid fa-triangle-exclamation"></i> مفقودة</span>`;
+
+                    html += `
+                        <div class="suggestion-item" onclick="selectMeterGroup('${meterId}')">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <strong>${meterId}</strong>
+                                ${countLabel}
+                            </div>
+                            ${statusHtml}
+                        </div>
+                    `;
+                });
+                suggestionsEl.innerHTML = html;
+                suggestionsEl.style.display = 'block';
+            } else {
+                suggestionsEl.style.display = 'none';
+            }
+        });
+
+        clearSearchBtn.onclick = () => {
+            searchInput.value = '';
+            clearSearchBtn.style.display = 'none';
+            suggestionsEl.style.display = 'none';
+            document.getElementById('resultCard').style.display = 'none';
+            searchInput.focus();
+        };
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-box')) suggestionsEl.style.display = 'none';
+        });
+
+        window.selectMeterGroup = function(meterId) {
+            const matches = rawData.filter(item => item.id === meterId);
+            if (matches.length === 0) return;
+
+            currentMeterGroup = matches;
+            searchInput.value = meterId;
+            clearSearchBtn.style.display = 'flex';
+            suggestionsEl.style.display = 'none';
+            document.getElementById('suggestCoordForm').style.display = 'none';
+
+            const multiBar = document.getElementById('multiCoordsBar');
+            const pillsContainer = document.getElementById('coordPillsContainer');
+
+            if (matches.length > 1) {
+                multiBar.style.display = 'flex';
+                document.getElementById('multiCoordsLabel').textContent =
+                    `تتوفر (${matches.length}) إحداثيات مسجلة لهذا الموقع الوظيفي (اضغط للتبديل والمعاينة):`;
+
+                pillsContainer.innerHTML = matches.map((rec, index) => {
+                    const isValid = rec.x !== 0 && rec.y !== 0;
+                    const verifiedTag = rec.verified_count > 0 ? ` ✓ (${rec.verified_count})` : '';
+                    return `
+                        <button type="button" class="coord-pill ${index === 0 ? 'active' : ''}" id="pill-${index}" onclick="renderSelectedRecord(${index})">
+                            <i class="fa-solid ${isValid ? 'fa-location-dot' : 'fa-circle-exclamation'}"></i>
+                            إحداثية ${index + 1} (${rec.source || 'أساسي'})${verifiedTag}
+                        </button>
+                    `;
+                }).join('');
+            } else {
+                multiBar.style.display = 'none';
+            }
+
+            renderSelectedRecord(0);
+        };
+
+        window.renderSelectedRecord = function(index) {
+            const record = currentMeterGroup[index];
+            if (!record) return;
+            selectedRecord = record;
+
+            document.querySelectorAll('.coord-pill').forEach((el, idx) => {
+                el.classList.toggle('active', idx === index);
+            });
+
+            document.getElementById('displayMeterId').textContent = record.id;
+            document.getElementById('displayX').textContent = record.x !== 0 ? Number(record.x).toFixed(6) : 'غير متوفر';
+            document.getElementById('displayY').textContent = record.y !== 0 ? Number(record.y).toFixed(6) : 'غير متوفر';
+
+            const vBadge = document.getElementById('verifiedCountBadge');
+            if (record.verified_count && record.verified_count > 0) {
+                vBadge.style.display = 'inline-flex';
+                document.getElementById('verifiedCountText').textContent = record.verified_count;
+            } else {
+                vBadge.style.display = 'none';
+            }
+
+            const metaDiv = document.getElementById('coordMetaInfo');
+            metaDiv.innerHTML = `
+                <span><i class="fa-solid fa-tag"></i> المصدر: <strong>${record.source || 'أساسي'}</strong></span>
+                ${record.notes ? `<span><i class="fa-solid fa-note-sticky"></i> ملاحظة: <strong>${record.notes}</strong></span>` : ''}
+            `;
+
+            const isValid = record.x !== 0 && record.y !== 0;
+            const statusBadge = document.getElementById('statusBadge');
+            const gmapsBtn = document.getElementById('gmapsBtn');
+            const navBtn = document.getElementById('navBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const shareBtn = document.getElementById('shareBtn');
+            const mapContainer = document.getElementById('map-container');
+
+            if (isValid) {
+                statusBadge.innerHTML = '<i class="fa-solid fa-shield-check"></i> إحداثيات صالحة';
+                statusBadge.className = 'badge badge-success';
+                const coordsStr = `${record.y},${record.x}`;
+                gmapsBtn.href = `https://www.google.com/maps?q=${coordsStr}`;
+                navBtn.href = `https://www.google.com/maps/dir/?api=1&destination=${coordsStr}`;
+                document.getElementById('googleMapFrame').src = `https://maps.google.com/maps?q=${coordsStr}&z=16&output=embed`;
+
+                gmapsBtn.removeAttribute('disabled');
+                navBtn.removeAttribute('disabled');
+                copyBtn.removeAttribute('disabled');
+                shareBtn.removeAttribute('disabled');
+                mapContainer.style.display = 'block';
+            } else {
+                statusBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> إحداثيات مفقودة (0,0)';
+                statusBadge.className = 'badge badge-danger';
+                gmapsBtn.setAttribute('disabled', 'true');
+                navBtn.setAttribute('disabled', 'true');
+                copyBtn.setAttribute('disabled', 'true');
+                shareBtn.setAttribute('disabled', 'true');
+                mapContainer.style.display = 'none';
+            }
+
+            document.getElementById('resultCard').style.display = 'flex';
+        };
+
+        // ================= Quick Actions (Copy & Share) =================
+        document.getElementById('copyBtn').onclick = () => {
+            if (!selectedRecord || selectedRecord.x === 0) return;
+            navigator.clipboard.writeText(`${selectedRecord.y}, ${selectedRecord.x}`).then(() => {
+                showToast('✅ تم نسخ الإحداثيات بنجاح!');
+            });
+        };
+
+        document.getElementById('shareBtn').onclick = async () => {
+            if (!selectedRecord || selectedRecord.x === 0) return;
+            const shareData = {
+                title: 'إحداثيات التجهيزات - السعودية للطاقة',
+                text: `رقم التجهيزات: ${selectedRecord.id}
+خط العرض (Y): ${selectedRecord.y}
+خط الطول (X): ${selectedRecord.x}`,
+                url: `https://www.google.com/maps?q=${selectedRecord.y},${selectedRecord.x}`
+            };
+            if (navigator.share) {
+                try { await navigator.share(shareData); } catch (e) {}
+            } else {
+                navigator.clipboard.writeText(`${shareData.text}
+${shareData.url}`);
+                showToast('✅ تم نسخ تفاصيل الموقع والمشاركة إلى الحافظة.');
+            }
+        };
+
+        // ================= Field Verification & Suggestion Submission =================
+        document.getElementById('confirmCoordBtn').onclick = async () => {
+            if (!selectedRecord || selectedRecord.x === 0) {
+                showToast('⚠️ لا يمكن تأكيد إحداثية مفقودة (0,0). استخدم زر إرسال إحداثية بديلة.');
+                return;
+            }
+            if (!getApiUrl()) {
+                showToast('⚠️ ميزة التأكيد تتطلب ربط التطبيق بـ Google Sheets.');
+                return;
+            }
+            try {
+                const res = await apiPost({
+                    action: 'verifyCoord',
+                    row_id: selectedRecord.row_id,
+                    emp_id: currentUser.emp_id
+                });
+                if (res.status === 'success') {
+                    selectedRecord.verified_count = res.verified_count;
+                    document.getElementById('verifiedCountBadge').style.display = 'inline-flex';
+                    document.getElementById('verifiedCountText').textContent = res.verified_count;
+                    showToast('✅ شكراً لك! تم تسجيل تأكيدك لصحة الإحداثية.');
+                }
+            } catch (err) {
+                showToast('❌ تعذر إرسال التأكيد: ' + err.message);
+            }
+        };
+
+        document.getElementById('openSuggestFormBtn').onclick = () => {
+            document.getElementById('suggestCoordForm').style.display = 'flex';
+        };
+        document.getElementById('cancelSuggestBtn').onclick = () => {
+            document.getElementById('suggestCoordForm').style.display = 'none';
+        };
+
+        // التقاط GPS من جوال الفني
+        document.getElementById('getGpsBtn').onclick = () => {
+            if (!navigator.geolocation) {
+                alert('متصفحك لا يدعم تحديد الموقع الجغرافي (GPS).');
+                return;
+            }
+            showToast('⏳ جاري تحديد موقعك الحالي بدقة...');
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    document.getElementById('suggY').value = pos.coords.latitude.toFixed(6);
+                    document.getElementById('suggX').value = pos.coords.longitude.toFixed(6);
+                    showToast('✅ تم التقاط إحداثيات موقعك الحالي!');
+                },
+                (err) => {
+                    alert('تعذر الوصول للموقع: تأكد من تفعيل GPS ومنح المتصفح صلاحية الموقع.');
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        };
+
+        // تحليل لصق الإحداثيات الذكي (Y, X)
+        document.getElementById('pasteCoordsInput').addEventListener('input', function() {
+            const val = this.value.trim();
+            const match = val.match(/(-?\d+\.\d+)\s*[,،\s]\s*(-?\d+\.\d+)/);
+            if (match) {
+                const first = parseFloat(match[1]);
+                const second = parseFloat(match[2]);
+                // في السعودية خط العرض Y حول 16-32 وخط الطول X حول 34-56
+                if (first < 33 && second > 33) {
+                    document.getElementById('suggY').value = first;
+                    document.getElementById('suggX').value = second;
+                } else {
+                    document.getElementById('suggX').value = first;
+                    document.getElementById('suggY').value = second;
+                }
+            }
+        });
+
+        document.getElementById('submitSuggestBtn').onclick = async () => {
+            if (!selectedRecord) return;
+            const xVal = parseFloat(document.getElementById('suggX').value);
+            const yVal = parseFloat(document.getElementById('suggY').value);
+            const notesVal = document.getElementById('suggNotes').value.trim();
+
+            if (isNaN(xVal) || isNaN(yVal)) {
+                alert('الرجاء إدخال قيم صحيحة لخط الطول (X) وخط العرض (Y).');
+                return;
+            }
+            if (!getApiUrl()) {
+                alert('يرجى ربط التطبيق بـ Google Sheets لإرسال الاقتراحات للمسؤول.');
+                return;
+            }
+
+            try {
+                const res = await apiPost({
+                    action: 'submitSuggestion',
+                    meter_id: selectedRecord.id,
+                    x: xVal,
+                    y: yVal,
+                    notes: notesVal,
+                    emp_id: currentUser.emp_id
+                });
+                alert(res.message);
+                if (res.status === 'success') {
+                    document.getElementById('suggestCoordForm').style.display = 'none';
+                    document.getElementById('suggX').value = '';
+                    document.getElementById('suggY').value = '';
+                    document.getElementById('suggNotes').value = '';
+                    document.getElementById('pasteCoordsInput').value = '';
+                }
+            } catch (err) {
+                alert('حدث خطأ أثناء الإرسال: ' + err.message);
+            }
+        };
+
+        // ================= Admin Dashboard Logic =================
+        async function loadAdminPanelData() {
+            if (!getApiUrl()) return;
+            try {
+                const res = await apiGet('getAdminData');
+                if (res.status !== 'success') return;
+
+                // 1. طلبات تفعيل الحسابات المعلقة
+                const pendingUsers = res.users.filter(u => u.status === 'pending');
+                const approvedUsers = res.users.filter(u => u.status === 'approved');
+                const pendingSugg = res.suggestions || [];
+
+                const totalPending = pendingUsers.length + pendingSugg.length;
+                const countBadge = document.getElementById('adminPendingCountBadge');
+                if (totalPending > 0) {
+                    countBadge.style.display = 'inline-block';
+                    countBadge.textContent = totalPending;
+                } else {
+                    countBadge.style.display = 'none';
+                }
+
+                const pendingUsersDiv = document.getElementById('pendingUsersList');
+                if (pendingUsers.length === 0) {
+                    pendingUsersDiv.innerHTML = 'لا توجد طلبات حسابات معلقة حالياً.';
+                } else {
+                    pendingUsersDiv.innerHTML = pendingUsers.map(u => `
+                        <div class="admin-list-item">
+                            <div>
+                                <strong>الرقم الوظيفي: ${u.emp_id}</strong> ${u.name ? `(${u.name})` : ''}
+                                <div style="font-size:0.78rem; color:var(--text-muted);">تاريخ الطلب: ${u.created_at.split('T')[0]}</div>
+                            </div>
+                            <div style="display:flex; gap:6px;">
+                                <button class="btn btn-sm btn-nav" onclick="handleUserStatus('${u.emp_id}', 'approved')">
+                                    <i class="fa-solid fa-check"></i> موافقة وتفعيل
+                                </button>
+                                <button class="btn btn-sm btn-reset" onclick="handleUserStatus('${u.emp_id}', 'blocked')">
+                                    <i class="fa-solid fa-ban"></i> رفض
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                // 2. الإحداثيات المقترحة من الفنيين
+                const suggDiv = document.getElementById('pendingSuggestionsList');
+                if (pendingSugg.length === 0) {
+                    suggDiv.innerHTML = 'لا توجد إحداثيات مقترحة بانتظار الاعتماد.';
+                } else {
+                    suggDiv.innerHTML = pendingSugg.map(s => `
+                        <div class="admin-list-item">
+                            <div>
+                                <strong>تجهيز رقم: ${s.meter_id}</strong>
+                                <div style="font-size:0.82rem; direction:ltr; text-align:right;">Y: ${s.y} , X: ${s.x}</div>
+                                <div style="font-size:0.78rem; color:var(--text-muted);">
+                                    مقترح من: <strong>${s.submitted_by}</strong> ${s.notes ? `| ملاحظة: ${s.notes}` : ''}
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <a href="https://www.google.com/maps?q=${s.y},${s.x}" target="_blank" class="btn btn-sm btn-outline">
+                                    <i class="fa-solid fa-map"></i> معاينة
+                                </a>
+                                <button class="btn btn-sm btn-nav" onclick="handleSuggestion('${s.sugg_id}', 'keep_both')" title="إضافتها كإحداثية إضافية مع الإبقاء على السابقة">
+                                    <i class="fa-solid fa-plus"></i> اعتماد كإضافية
+                                </button>
+                                <button class="btn btn-sm btn-gmaps" onclick="handleSuggestion('${s.sugg_id}', 'replace')" title="اعتمادها وحذف القديمة">
+                                    <i class="fa-solid fa-arrows-rotate"></i> استبدال القديمة
+                                </button>
+                                <button class="btn btn-sm btn-reset" onclick="handleSuggestion('${s.sugg_id}', 'reject')">
+                                    رفض
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                // 3. قائمة المستخدمين المعتمدين
+                const appUsersDiv = document.getElementById('approvedUsersList');
+                appUsersDiv.innerHTML = approvedUsers.map(u => `
+                    <div class="admin-list-item" style="padding:8px 12px;">
+                        <span><strong>${u.emp_id}</strong> ${u.name ? `- ${u.name}` : ''} [${u.role === 'admin' ? 'مسؤول' : 'فني'}]</span>
+                        ${u.emp_id !== '75512' ? `
+                            <button class="btn btn-sm btn-reset" onclick="handleUserStatus('${u.emp_id}', 'blocked')">إيقاف</button>
+                        ` : '<span class="badge badge-success">المالك</span>'}
+                    </div>
+                `).join('');
+
+                // 4. تعبئة حقول مسارات الملفات
+                if (res.settings) {
+                    document.getElementById('settingExcelPath').value = res.settings.excel_path || '';
+                    document.getElementById('settingSheetUrl').value = res.settings.sheet_url || '';
+                    document.getElementById('settingExtraPaths').value = res.settings.extra_paths || '';
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        window.handleUserStatus = async function(empId, status) {
+            try {
+                const res = await apiPost({ action: 'updateUserStatus', emp_id: empId, status: status });
+                showToast(res.message);
+                loadAdminPanelData();
+            } catch (err) {
+                alert('خطأ: ' + err.message);
+            }
+        };
+
+        window.handleSuggestion = async function(suggId, decision) {
+            try {
+                const res = await apiPost({ action: 'resolveSuggestion', sugg_id: suggId, decision: decision });
+                showToast(res.message);
+                loadAdminPanelData();
+                syncDataFromCloud(true);
+            } catch (err) {
+                alert('خطأ: ' + err.message);
+            }
+        };
+
+        // حفظ مسارات الملفات في لوحة الأدمن
+        document.getElementById('saveAdminSettingsBtn').onclick = async () => {
+            if (!getApiUrl()) {
+                alert('يرجى ربط رابط Google Apps Script أولاً.');
+                return;
+            }
+            const settings = {
+                excel_path: document.getElementById('settingExcelPath').value.trim(),
+                sheet_url: document.getElementById('settingSheetUrl').value.trim(),
+                extra_paths: document.getElementById('settingExtraPaths').value.trim()
+            };
+            try {
+                const res = await apiPost({ action: 'saveSettings', settings: settings });
+                showToast('✅ ' + res.message);
+            } catch (err) {
+                alert('خطأ: ' + err.message);
+            }
+        };
+
+        window.copyTextValue = (elId) => {
+            const val = document.getElementById(elId).value;
+            if (!val) return;
+            navigator.clipboard.writeText(val);
+            showToast('✅ تم نسخ المسار');
+        };
+        window.openUrlValue = (elId) => {
+            const val = document.getElementById(elId).value;
+            if (val && val.startsWith('http')) window.open(val, '_blank');
+        };
+
+        // تحميل تمبلت Excel احترافي
+        document.getElementById('downloadTemplateBtn').onclick = () => {
+            const templateData = [
+                { id: "5011746992", x: 49.771015, y: 25.389549, source: "أساسي", notes: "الموقع الرئيسي" },
+                { id: "5011746992", x: 49.771250, y: 25.389710, source: "إضافي", notes: "بوابة الخدمة (مثال لتعدد الإحداثيات)" },
+                { id: "5011781552", x: 0, y: 0, source: "أساسي", notes: "مثال لإحداثية مفقودة" }
+            ];
+            const ws = XLSX.utils.json_to_sheet(templateData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Meters_Template");
+            XLSX.writeFile(wb, "SEC_Meters_Template.xlsx");
+        };
+
+        // استيراد ملف Excel / CSV حقيقي عبر SheetJS
+        document.getElementById('excelFileInput').onchange = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(ev) {
+                try {
+                    const data = new Uint8Array(ev.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+
+                    if (rows.length <= 1) {
+                        alert('الملف فارغ أو لا يحتوي على صفوف بيانات.');
+                        return;
+                    }
+
+                    const parsed = [];
+                    for (let i = 1; i < rows.length; i++) {
+                        const r = rows[i];
+                        if (!r || r.length < 3) continue;
+                        const id = String(r[0] || '').trim();
+                        const x = parseFloat(r[1]);
+                        const y = parseFloat(r[2]);
+                        const source = r[3] ? String(r[3]).trim() : 'استيراد ملف';
+                        const notes = r[4] ? String(r[4]).trim() : '';
+
+                        if (id && !isNaN(x) && !isNaN(y)) {
+                            parsed.push({ id, x, y, source, notes });
+                        }
+                    }
+
+                    if (parsed.length === 0) {
+                        alert('⚠️ لم يتم العثور على بيانات مطابقة. تأكد من ترتيب الأعمدة: [رقم التجهيزات, X, Y].');
+                        return;
+                    }
+
+                    const replaceAll = confirm(
+                        `تم قراءة ${parsed.length} سجل بنجاح.
+
+` +
+                        `اضغط [موافق / OK] لاستبدال قاعدة البيانات بالكامل بالملف الجديد.
+` +
+                        `اضغط [إلغاء / Cancel] لإضافتها كسجلات جديدة مع الإبقاء على البيانات الحالية.`
+                    );
+
+                    if (getApiUrl()) {
+                        showToast('⏳ جاري رفع البيانات إلى Google Sheets...');
+                        const res = await apiPost({
+                            action: 'importMeters',
+                            mode: replaceAll ? 'replace_all' : 'append',
+                            records: parsed
+                        });
+                        if (res.status === 'success') {
+                            alert(`✅ تم رفع وحفظ ${res.count} سجل في Google Sheets بنجاح!`);
+                            syncDataFromCloud(true);
+                        }
+                    } else {
+                        if (replaceAll) rawData = parsed;
+                        else rawData.push(...parsed);
+                        await saveMetersToIDB(rawData);
+                        alert(`✅ تم حفظ ${parsed.length} سجل محلياً بنجاح!`);
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert('❌ حدث خطأ أثناء قراءة الملف: ' + err.message);
+                } finally {
+                    e.target.value = '';
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        };
+
+        // تصدير كافة البيانات إلى Excel
+        document.getElementById('exportBtn').onclick = () => {
+            if (!rawData || rawData.length === 0) {
+                alert('لا توجد بيانات لتصديرها!');
+                return;
+            }
+            const exportRows = rawData.map(item => ({
+                "رقم التجهيزات": item.id,
+                "خط الطول (X)": item.x,
+                "خط العرض (Y)": item.y,
+                "المصدر": item.source || 'أساسي',
+                "ملاحظات": item.notes || '',
+                "عدد التأكيدات": item.verified_count || 0,
+                "الحالة": (item.x !== 0 && item.y !== 0) ? "صالحة" : "مفقودة"
+            }));
+            const ws = XLSX.utils.json_to_sheet(exportRows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Coordinates");
+            XLSX.writeFile(wb, "SEC_Installations_Coordinates.xlsx");
+        };
+
+        // إضافة إحداثية فردية من لوحة الأدمن
+        document.getElementById('addManualBtn').onclick = async () => {
+            const idVal = document.getElementById('manualId').value.trim();
+            const xVal = parseFloat(document.getElementById('manualX').value);
+            const yVal = parseFloat(document.getElementById('manualY').value);
+            const notesVal = document.getElementById('manualNotes').value.trim();
+
+            if (!idVal || isNaN(xVal) || isNaN(yVal)) {
+                alert('الرجاء إدخال رقم التجهيزات وقيم صحيحة لـ X و Y.');
+                return;
+            }
+
+            const newRec = { id: idVal, x: xVal, y: yVal, source: 'إضافة مسؤول', notes: notesVal };
+
+            if (getApiUrl()) {
+                try {
+                    const res = await apiPost({ action: 'importMeters', mode: 'append', records: [newRec] });
+                    if (res.status === 'success') {
+                        showToast(`✅ تم إضافة الإحداثية للتجهيز (${idVal}) في السحابة!`);
+                        syncDataFromCloud(true);
+                    }
+                } catch (err) {
+                    alert('خطأ: ' + err.message);
+                }
+            } else {
+                rawData.push(newRec);
+                await saveMetersToIDB(rawData);
+                showToast(`✅ تم حفظ التجهيز (${idVal}) محلياً!`);
+            }
+
+            document.getElementById('manualId').value = '';
+            document.getElementById('manualX').value = '';
+            document.getElementById('manualY').value = '';
+            document.getElementById('manualNotes').value = '';
+        };
+
+        // تغيير كلمة مرور المستخدم الحالي
+        document.getElementById('changeMyPassBtn').onclick = async () => {
+            if (!getApiUrl() || !currentUser) return;
+            const oldPass = prompt('أدخل كلمة المرور الحالية:');
+            if (!oldPass) return;
+            const newPass = prompt('أدخل كلمة المرور الجديدة:');
+            if (!newPass) return;
+            const confirmPass = prompt('تأكيد كلمة المرور الجديدة:');
+            if (newPass !== confirmPass) {
+                alert('كلمات المرور غير متطابقة!');
+                return;
+            }
+            try {
+                const res = await apiPost({
+                    action: 'changePassword',
+                    emp_id: currentUser.emp_id,
+                    old_hash: await sha256(oldPass),
+                    new_hash: await sha256(newPass)
+                });
+                alert(res.message);
+            } catch (err) {
+                alert('خطأ: ' + err.message);
+            }
+        };
+
+        initApp();
+    </script>
+</body>
+</html>
