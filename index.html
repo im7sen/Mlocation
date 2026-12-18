@@ -991,7 +991,9 @@
         let currentMeterGroup = [];
         let selectedRecord = null;
 
-        const DEFAULT_API_URL = localStorage.getItem('sec_apps_script_url') || '';
+        // رابط Web App الافتراضي ليعمل عند جميع الزملاء تلقائياً
+        const HARDCODED_API_URL = 'https://script.google.com/macros/s/AKfycbzcDkw8cXdKgjFbR8LuMdf05TD0BTFAulAZiKqtcYyKu0miuq4qzrnI_0i9XS2UdfItNg/exec';
+        const DEFAULT_API_URL = localStorage.getItem('sec_apps_script_url') || HARDCODED_API_URL;
 
         // ================= Helpers =================
         function showToast(msg, duration = 3000) {
@@ -1009,7 +1011,7 @@
         }
 
         function getApiUrl() {
-            return (localStorage.getItem('sec_apps_script_url') || '').trim();
+            return (localStorage.getItem('sec_apps_script_url') || HARDCODED_API_URL || '').trim();
         }
 
         async function apiPost(payload) {
@@ -1017,18 +1019,27 @@
             if (!url) throw new Error('يرجى إدخال رابط Google Apps Script Web App أولاً.');
             const res = await fetch(url, {
                 method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                redirect: 'follow',
+                credentials: 'omit',
+                headers: { 'Content-Type': 'text/plain' },
                 body: JSON.stringify(payload)
             });
-            return await res.json();
+            const text = await res.text();
+            return JSON.parse(text);
         }
 
         async function apiGet(action) {
             const url = getApiUrl();
             if (!url) throw new Error('لم يتم ضبط رابط السحابة.');
             const sep = url.includes('?') ? '&' : '?';
-            const res = await fetch(`${url}${sep}action=${encodeURIComponent(action)}`);
-            return await res.json();
+            const res = await fetch(`${url}${sep}action=${encodeURIComponent(action)}&t=${Date.now()}`, {
+                method: 'GET',
+                redirect: 'follow',
+                credentials: 'omit',
+                cache: 'no-store'
+            });
+            const text = await res.text();
+            return JSON.parse(text);
         }
 
         // ================= Initialization =================
@@ -1120,7 +1131,6 @@
             const btn = document.getElementById('loginSubmitBtn');
 
             if (!getApiUrl()) {
-                // وضع الطوارئ المحلي للأدمن الرئيسي 75512 إذا لم يُربط الرابط بعد
                 if (empId === '75512' && pass === 'Aff94300') {
                     const fallbackAdmin = { emp_id: '75512', name: 'المسؤول الرئيسي (محلي)', role: 'admin' };
                     sessionStorage.setItem('sec_current_user', JSON.stringify(fallbackAdmin));
@@ -1240,7 +1250,6 @@
                 return;
             }
 
-            // تجميع السجلات حسب رقم التجهيزات (لدعم تعدد الإحداثيات لنفس الرقم)
             const grouped = new Map();
             for (const item of rawData) {
                 if (item.id && item.id.includes(val)) {
@@ -1444,7 +1453,6 @@ ${shareData.url}`);
             document.getElementById('suggestCoordForm').style.display = 'none';
         };
 
-        // التقاط GPS من جوال الفني
         document.getElementById('getGpsBtn').onclick = () => {
             if (!navigator.geolocation) {
                 alert('متصفحك لا يدعم تحديد الموقع الجغرافي (GPS).');
@@ -1464,14 +1472,12 @@ ${shareData.url}`);
             );
         };
 
-        // تحليل لصق الإحداثيات الذكي (Y, X)
         document.getElementById('pasteCoordsInput').addEventListener('input', function() {
             const val = this.value.trim();
             const match = val.match(/(-?\d+\.\d+)\s*[,،\s]\s*(-?\d+\.\d+)/);
             if (match) {
                 const first = parseFloat(match[1]);
                 const second = parseFloat(match[2]);
-                // في السعودية خط العرض Y حول 16-32 وخط الطول X حول 34-56
                 if (first < 33 && second > 33) {
                     document.getElementById('suggY').value = first;
                     document.getElementById('suggX').value = second;
@@ -1526,7 +1532,6 @@ ${shareData.url}`);
                 const res = await apiGet('getAdminData');
                 if (res.status !== 'success') return;
 
-                // 1. طلبات تفعيل الحسابات المعلقة
                 const pendingUsers = res.users.filter(u => u.status === 'pending');
                 const approvedUsers = res.users.filter(u => u.status === 'approved');
                 const pendingSugg = res.suggestions || [];
@@ -1562,7 +1567,6 @@ ${shareData.url}`);
                     `).join('');
                 }
 
-                // 2. الإحداثيات المقترحة من الفنيين
                 const suggDiv = document.getElementById('pendingSuggestionsList');
                 if (pendingSugg.length === 0) {
                     suggDiv.innerHTML = 'لا توجد إحداثيات مقترحة بانتظار الاعتماد.';
@@ -1594,7 +1598,6 @@ ${shareData.url}`);
                     `).join('');
                 }
 
-                // 3. قائمة المستخدمين المعتمدين
                 const appUsersDiv = document.getElementById('approvedUsersList');
                 appUsersDiv.innerHTML = approvedUsers.map(u => `
                     <div class="admin-list-item" style="padding:8px 12px;">
@@ -1605,7 +1608,6 @@ ${shareData.url}`);
                     </div>
                 `).join('');
 
-                // 4. تعبئة حقول مسارات الملفات
                 if (res.settings) {
                     document.getElementById('settingExcelPath').value = res.settings.excel_path || '';
                     document.getElementById('settingSheetUrl').value = res.settings.sheet_url || '';
@@ -1637,7 +1639,6 @@ ${shareData.url}`);
             }
         };
 
-        // حفظ مسارات الملفات في لوحة الأدمن
         document.getElementById('saveAdminSettingsBtn').onclick = async () => {
             if (!getApiUrl()) {
                 alert('يرجى ربط رابط Google Apps Script أولاً.');
@@ -1667,7 +1668,6 @@ ${shareData.url}`);
             if (val && val.startsWith('http')) window.open(val, '_blank');
         };
 
-        // تحميل تمبلت Excel احترافي
         document.getElementById('downloadTemplateBtn').onclick = () => {
             const templateData = [
                 { id: "5011746992", x: 49.771015, y: 25.389549, source: "أساسي", notes: "الموقع الرئيسي" },
@@ -1680,7 +1680,6 @@ ${shareData.url}`);
             XLSX.writeFile(wb, "SEC_Meters_Template.xlsx");
         };
 
-        // استيراد ملف Excel / CSV حقيقي عبر SheetJS
         document.getElementById('excelFileInput').onchange = function(e) {
             const file = e.target.files[0];
             if (!file) return;
@@ -1754,7 +1753,6 @@ ${shareData.url}`);
             reader.readAsArrayBuffer(file);
         };
 
-        // تصدير كافة البيانات إلى Excel
         document.getElementById('exportBtn').onclick = () => {
             if (!rawData || rawData.length === 0) {
                 alert('لا توجد بيانات لتصديرها!');
@@ -1775,7 +1773,6 @@ ${shareData.url}`);
             XLSX.writeFile(wb, "SEC_Installations_Coordinates.xlsx");
         };
 
-        // إضافة إحداثية فردية من لوحة الأدمن
         document.getElementById('addManualBtn').onclick = async () => {
             const idVal = document.getElementById('manualId').value.trim();
             const xVal = parseFloat(document.getElementById('manualX').value);
@@ -1811,7 +1808,6 @@ ${shareData.url}`);
             document.getElementById('manualNotes').value = '';
         };
 
-        // تغيير كلمة مرور المستخدم الحالي
         document.getElementById('changeMyPassBtn').onclick = async () => {
             if (!getApiUrl() || !currentUser) return;
             const oldPass = prompt('أدخل كلمة المرور الحالية:');
