@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#001F5E">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,24 +12,13 @@
 
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="icon-192.svg">
-    <link rel="apple-touch-icon" href="icon-192.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <!-- SheetJS Library for Excel processing -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
     <style>
-        @font-face {
-          font-family: "SE Heartbeat";
-          src: url("SE-Regular.ttf") format("truetype");
-          font-weight: 400; font-style: normal; font-display: swap;
-        }
-        @font-face {
-          font-family: "SE Heartbeat";
-          src: url("SE-Medium.ttf") format("truetype");
-          font-weight: 500 700; font-style: normal; font-display: swap;
-        }
         :root {
           --se-navy: #001F5E;
           --se-blue: #0027B9;
@@ -60,7 +49,8 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: "SE Heartbeat", "Segoe UI", Tahoma, Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Tahoma, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
 
         html { scroll-behavior: smooth; }
@@ -72,6 +62,8 @@
                 var(--canvas);
             color: var(--text-main);
             min-height: 100vh;
+            min-height: 100dvh;
+            padding-bottom: env(safe-area-inset-bottom);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -523,6 +515,8 @@
         .toast.show { transform: translateX(-50%) translateY(0); }
 
         @media (max-width: 650px) {
+            input, select, textarea { font-size: 16px !important; }
+            button, a.btn, .suggestion-item { touch-action: manipulation; }
           .site-header { padding: 18px 16px 22px; }
           .brand { gap: 10px; }
           .brand img { width: 60px; }
@@ -582,7 +576,7 @@
         </div>
 
         <!-- بطاقة إعداد رابط Google Apps Script (تظهر عند الحاجة أو من الأدمن) -->
-        <div id="apiConfigBox" class="card" style="border-right: 4px solid var(--se-cyan);">
+        <div id="apiConfigBox" class="card" style="display:none; border-right: 4px solid var(--se-cyan);">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                 <strong style="color:var(--se-navy); font-size:0.95rem;"><i class="fa-solid fa-cloud"></i> رابط ربط قاعدة البيانات (Google Apps Script Web App)</strong>
                 <button id="toggleApiBoxBtn" class="btn btn-sm btn-outline">إخفاء</button>
@@ -613,14 +607,14 @@
                     <label for="loginEmpId">الرقم الوظيفي:</label>
                     <div class="input-wrapper">
                         <i class="fa-solid fa-id-badge lead-icon"></i>
-                        <input type="text" id="loginEmpId" placeholder="أدخل رقمك الوظيفي (مثال: 75512)" required>
+                        <input type="text" id="loginEmpId" placeholder="أدخل رقمك الوظيفي" inputmode="numeric" autocomplete="username" required>
                     </div>
                 </div>
                 <div class="form-group">
                     <label for="loginPassword">كلمة المرور:</label>
                     <div class="input-wrapper">
                         <i class="fa-solid fa-lock lead-icon"></i>
-                        <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" required>
+                        <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" autocomplete="current-password" required>
                     </div>
                 </div>
                 <button type="submit" class="btn btn-gmaps" style="width:100%;" id="loginSubmitBtn">
@@ -648,14 +642,14 @@
                     <label for="regPassword">اختر كلمة المرور:</label>
                     <div class="input-wrapper">
                         <i class="fa-solid fa-key lead-icon"></i>
-                        <input type="password" id="regPassword" placeholder="اختر كلمة مرور خاصة بك" required>
+                        <input type="password" id="regPassword" placeholder="اختر كلمة مرور خاصة بك" autocomplete="new-password" required>
                     </div>
                 </div>
                 <div class="form-group">
                     <label for="regPasswordConfirm">تأكيد كلمة المرور:</label>
                     <div class="input-wrapper">
                         <i class="fa-solid fa-check-double lead-icon"></i>
-                        <input type="password" id="regPasswordConfirm" placeholder="أعد إدخال كلمة المرور" required>
+                        <input type="password" id="regPasswordConfirm" placeholder="أعد إدخال كلمة المرور" autocomplete="new-password" required>
                     </div>
                 </div>
                 <button type="submit" class="btn btn-nav" style="width:100%;" id="regSubmitBtn">
@@ -690,7 +684,7 @@
                         </label>
                         <div class="input-wrapper">
                             <i class="fa-solid fa-magnifying-glass lead-icon"></i>
-                            <input type="text" id="searchInput" placeholder="مثال: 5011746992..." autocomplete="off">
+                            <input type="text" id="searchInput" placeholder="اكتب 4 أرقام على الأقل من بداية الرقم..." autocomplete="off" inputmode="numeric" enterkeyhint="search">
                             <button type="button" id="clearSearchBtn" class="clear-btn" title="مسح البحث">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
@@ -933,13 +927,8 @@
         });
 
         // ================= Default Fallback Data =================
-        const defaultData = [
-            { row_id: "DEF-1", id: "5011746992", x: 49.771015451768, y: 25.389549467601, source: "أساسي", notes: "الموقع الرئيسي", verified_count: 2 },
-            { row_id: "DEF-2", id: "5011746992", x: 49.771250000000, y: 25.389710000000, source: "ميداني", notes: "بوابة الخدمة الجانبية", verified_count: 1 },
-            { row_id: "DEF-3", id: "5011684222", x: 49.687342643738, y: 25.422191118711, source: "أساسي", notes: "", verified_count: 0 },
-            { row_id: "DEF-4", id: "5001139434", x: 49.552640460000, y: 25.367863020000, source: "أساسي", notes: "", verified_count: 0 },
-            { row_id: "DEF-5", id: "5011781552", x: 0, y: 0, source: "أساسي", notes: "", verified_count: 0 }
-        ];
+        // لا تُضمَّن بيانات تشغيلية داخل الكود العام؛ تأتي البيانات بعد تسجيل الدخول فقط.
+        const defaultData = [];
 
         // ================= IndexedDB Helper for Large Datasets =================
         const DB_NAME = 'SEC_MeterLocation_DB';
@@ -988,6 +977,7 @@
         // ================= Global State =================
         let rawData = [];
         let currentUser = JSON.parse(sessionStorage.getItem('sec_current_user') || 'null');
+        let sessionToken = sessionStorage.getItem('sec_session_token') || '';
         let currentMeterGroup = [];
         let selectedRecord = null;
 
@@ -1001,6 +991,56 @@
             toast.textContent = msg;
             toast.classList.add('show');
             setTimeout(() => toast.classList.remove('show'), duration);
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 25000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                return await fetch(url, { ...options, signal: controller.signal });
+            } catch (err) {
+                if (err.name === 'AbortError') throw new Error('انتهت مهلة الاتصال بالخادم، تحقق من الشبكة وحاول مجدداً.');
+                throw err;
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        function isValidSaudiCoord(x, y) {
+            return Number.isFinite(x) && Number.isFinite(y) && x >= 34 && x <= 56 && y >= 16 && y <= 33;
+        }
+
+        let meterIndex = new Map();
+        function rebuildMeterIndex() {
+            meterIndex = new Map();
+            for (const item of rawData) {
+                const id = String(item.id ?? '').trim();
+                if (!id) continue;
+                item.id = id;
+                if (!meterIndex.has(id)) meterIndex.set(id, []);
+                meterIndex.get(id).push(item);
+            }
+        }
+
+        let sheetJsPromise = null;
+        function loadSheetJs() {
+            if (window.XLSX) return Promise.resolve(window.XLSX);
+            if (!sheetJsPromise) {
+                sheetJsPromise = new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+                    script.onload = () => resolve(window.XLSX);
+                    script.onerror = () => reject(new Error('تعذر تحميل مكتبة Excel، تحقق من الاتصال.'));
+                    document.head.appendChild(script);
+                });
+            }
+            return sheetJsPromise;
         }
 
         async function sha256(message) {
@@ -1017,48 +1057,60 @@
         async function apiPost(payload) {
             const url = getApiUrl();
             if (!url) throw new Error('يرجى إدخال رابط Google Apps Script Web App أولاً.');
-            const res = await fetch(url, {
+            const body = { ...payload };
+            if (sessionToken && !['login', 'register'].includes(body.action)) body.token = sessionToken;
+            const res = await fetchWithTimeout(url, {
                 method: 'POST',
                 redirect: 'follow',
                 credentials: 'omit',
                 headers: { 'Content-Type': 'text/plain' },
-                body: JSON.stringify(payload)
+                body: JSON.stringify(body)
             });
             const text = await res.text();
-            return JSON.parse(text);
+            try { return JSON.parse(text); }
+            catch { throw new Error('استجابة غير صالحة من الخادم.'); }
         }
 
         async function apiGet(action) {
             const url = getApiUrl();
             if (!url) throw new Error('لم يتم ضبط رابط السحابة.');
             const sep = url.includes('?') ? '&' : '?';
-            const res = await fetch(`${url}${sep}action=${encodeURIComponent(action)}&t=${Date.now()}`, {
+            const tokenPart = sessionToken ? `&token=${encodeURIComponent(sessionToken)}` : '';
+            const [actionName, extraQuery] = String(action).split('&');
+            const extraPart = extraQuery ? `&${extraQuery}` : '';
+            const res = await fetchWithTimeout(`${url}${sep}action=${encodeURIComponent(actionName)}${extraPart}${tokenPart}&t=${Date.now()}`, {
                 method: 'GET',
                 redirect: 'follow',
                 credentials: 'omit',
                 cache: 'no-store'
             });
             const text = await res.text();
-            return JSON.parse(text);
+            try { return JSON.parse(text); }
+            catch { throw new Error('استجابة غير صالحة من الخادم.'); }
         }
 
         // ================= Initialization =================
         async function initApp() {
             const savedUrl = getApiUrl();
             document.getElementById('apiUrlInput').value = savedUrl;
-            if (savedUrl) {
-                document.getElementById('apiConfigBox').style.display = 'none';
-            }
+            document.getElementById('apiConfigBox').style.display = 'none';
 
-            const cached = await loadMetersFromIDB();
-            rawData = cached.length > 0 ? cached : defaultData;
-
-            if (currentUser) {
+            if (currentUser && sessionToken) {
+                const cached = await loadMetersFromIDB();
+                rawData = cached.length > 0 ? cached : defaultData;
+                rebuildMeterIndex();
                 enterAppSession(currentUser);
-            }
-
-            if (savedUrl) {
                 syncDataFromCloud(true);
+            } else {
+                // جلسة قديمة بلا رمز خادم لا تُستخدم؛ يلزم تسجيل دخول جديد بعد تحديث الخادم.
+                currentUser = null;
+                sessionToken = '';
+                sessionStorage.removeItem('sec_current_user');
+                sessionStorage.removeItem('sec_session_token');
+                rawData = [];
+                rebuildMeterIndex();
+                const badge = document.getElementById('syncStatusBadge');
+                badge.innerHTML = '<i class="fa-solid fa-lock"></i> سجّل الدخول للمزامنة';
             }
         }
 
@@ -1084,30 +1136,31 @@
         };
 
         async function syncDataFromCloud(silent = false) {
-            const url = getApiUrl();
             const badge = document.getElementById('syncStatusBadge');
-            if (!url) {
-                badge.innerHTML = '<i class="fa-solid fa-database"></i> وضع محلي (غير مربوط)';
+            if (!currentUser || !sessionToken) {
+                badge.innerHTML = '<i class="fa-solid fa-lock"></i> سجّل الدخول للمزامنة';
                 return;
             }
-            badge.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري المزامنة...';
+            if (!navigator.onLine) {
+                badge.innerHTML = '<i class="fa-solid fa-wifi"></i> دون اتصال - نتائج محفوظة فقط';
+                badge.style.background = '#FEF3C7';
+                badge.style.color = '#92400E';
+                if (!silent) showToast('لا يوجد اتصال. البحث يعمل على النتائج المحفوظة على الجهاز فقط.');
+                return;
+            }
+            badge.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> فحص الاتصال...';
             try {
-                const res = await apiGet('getData');
-                if (res.status === 'success' && Array.isArray(res.meters)) {
-                    rawData = res.meters.length > 0 ? res.meters : defaultData;
-                    await saveMetersToIDB(rawData);
-                    badge.innerHTML = `<i class="fa-solid fa-cloud-check"></i> متصل (${rawData.length.toLocaleString()} سجل)`;
-                    badge.style.background = '#dcfce7';
-                    badge.style.color = '#15803d';
-                    if (!silent) showToast('✅ تم تحديث البيانات من Google Sheets بنجاح!');
-                } else {
-                    throw new Error(res.message || 'خطأ في الاستجابة');
-                }
+                const res = await apiGet('ping');
+                if (res.status !== 'success') throw new Error(res.message || 'تعذر الاتصال');
+                badge.innerHTML = '<i class="fa-solid fa-bolt"></i> متصل - بحث مباشر سريع';
+                badge.style.background = '#D1FAE5';
+                badge.style.color = '#065F46';
+                if (!silent) showToast('الاتصال جاهز. البحث يجلب النتائج المطلوبة فقط دون تنزيل قاعدة البيانات كاملة.');
             } catch (err) {
-                badge.innerHTML = '<i class="fa-solid fa-wifi"></i> نسخة مخزنة محلياً';
-                badge.style.background = '#fef3c7';
-                badge.style.color = '#b45309';
-                if (!silent) showToast('⚠️ تعذر الاتصال بالسحابة، يتم العمل على النسخة المحفوظة.');
+                badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> تعذر الاتصال';
+                badge.style.background = '#FEE2E2';
+                badge.style.color = '#991B1B';
+                if (!silent) showToast('⚠️ ' + err.message);
             }
         }
 
@@ -1131,13 +1184,6 @@
             const btn = document.getElementById('loginSubmitBtn');
 
             if (!getApiUrl()) {
-                if (empId === '75512' && pass === 'Aff94300') {
-                    const fallbackAdmin = { emp_id: '75512', name: 'المسؤول الرئيسي (محلي)', role: 'admin' };
-                    sessionStorage.setItem('sec_current_user', JSON.stringify(fallbackAdmin));
-                    enterAppSession(fallbackAdmin);
-                    showToast('✅ تم الدخول بوضع المسؤول المحلي. اربط رابط Web App لتفعيل المزامنة.');
-                    return;
-                }
                 showToast('⚠️ يرجى ربط رابط Google Apps Script في الأعلى أولاً.');
                 return;
             }
@@ -1148,9 +1194,13 @@
                 const passHash = await sha256(pass);
                 const res = await apiPost({ action: 'login', emp_id: empId, password_hash: passHash });
                 if (res.status === 'success') {
+                    if (!res.token) throw new Error('الخادم لم يُصدر رمز جلسة. حدّث كود Google Apps Script أولاً.');
                     currentUser = res.user;
+                    sessionToken = res.token;
                     sessionStorage.setItem('sec_current_user', JSON.stringify(currentUser));
+                    sessionStorage.setItem('sec_session_token', sessionToken);
                     enterAppSession(currentUser);
+                    syncDataFromCloud(true);
                     showToast(`مرحباً بك، ${currentUser.name || currentUser.emp_id}`);
                 } else {
                     alert(res.message);
@@ -1209,7 +1259,7 @@
             document.getElementById('appMainSection').style.display = 'flex';
             document.getElementById('logoutBtn').style.display = 'inline-flex';
             document.getElementById('loggedUserDisplay').innerHTML =
-                `<i class="fa-solid fa-user-check" style="color:var(--accent-green);"></i> ${user.name || user.emp_id} (${user.emp_id})`;
+                `<i class="fa-solid fa-user-check" style="color:var(--accent-green);"></i> ${escapeHtml(user.name || user.emp_id)} (${escapeHtml(user.emp_id)})`;
 
             if (user.role === 'admin') {
                 document.getElementById('adminSwitchBar').style.display = 'flex';
@@ -1219,9 +1269,18 @@
             }
         }
 
-        document.getElementById('logoutBtn').onclick = () => {
+        document.getElementById('logoutBtn').onclick = async () => {
             sessionStorage.removeItem('sec_current_user');
+            sessionStorage.removeItem('sec_session_token');
             currentUser = null;
+            sessionToken = '';
+            rawData = [];
+            rebuildMeterIndex();
+            await saveMetersToIDB([]);
+            const badge = document.getElementById('syncStatusBadge');
+            badge.innerHTML = '<i class="fa-solid fa-lock"></i> سجّل الدخول للمزامنة';
+            badge.style.background = '';
+            badge.style.color = '';
             document.getElementById('appMainSection').style.display = 'none';
             document.getElementById('authCard').style.display = 'block';
             document.getElementById('logoutBtn').style.display = 'none';
@@ -1242,47 +1301,76 @@
         const clearSearchBtn = document.getElementById('clearSearchBtn');
         const suggestionsEl = document.getElementById('suggestions');
 
+        let searchTimer = null;
         searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimer);
             const val = this.value.trim();
             clearSearchBtn.style.display = val ? 'flex' : 'none';
             if (!val) {
                 suggestionsEl.style.display = 'none';
                 return;
             }
-
-            const grouped = new Map();
-            for (const item of rawData) {
-                if (item.id && item.id.includes(val)) {
-                    if (!grouped.has(item.id)) grouped.set(item.id, []);
-                    grouped.get(item.id).push(item);
+            searchTimer = setTimeout(async () => {
+                const renderSuggestions = (grouped) => {
+                    if (grouped.size === 0) {
+                        suggestionsEl.innerHTML = '<div class="suggestion-item" style="cursor:default;">لا توجد نتائج مطابقة.</div>';
+                        suggestionsEl.style.display = 'block';
+                        return;
+                    }
+                    let html = '';
+                    grouped.forEach((items, meterId) => {
+                        const validItems = items.filter(i => i.x !== 0 && i.y !== 0);
+                        const countLabel = items.length > 1 ? `<span class="badge badge-info" style="padding:2px 8px; font-size:0.75rem;">${items.length} إحداثيات</span>` : '';
+                        const statusHtml = validItems.length > 0
+                            ? `<span style="font-size:0.8rem; color:var(--accent-green);"><i class="fa-solid fa-circle-check"></i> صالحة</span>`
+                            : `<span style="font-size:0.8rem; color:var(--accent-red);"><i class="fa-solid fa-triangle-exclamation"></i> مفقودة</span>`;
+                        html += `<div class="suggestion-item" onclick="selectMeterGroup(decodeURIComponent('${encodeURIComponent(meterId)}'))"><div style="display:flex; align-items:center; gap:8px;"><strong>${escapeHtml(meterId)}</strong>${countLabel}</div>${statusHtml}</div>`;
+                    });
+                    suggestionsEl.innerHTML = html;
+                    suggestionsEl.style.display = 'block';
+                };
+                const cached = new Map();
+                for (const [id, items] of meterIndex) {
+                    if (id.startsWith(val)) cached.set(id, items);
+                    if (cached.size >= 25) break;
                 }
-                if (grouped.size >= 25) break;
-            }
-
-            if (grouped.size > 0) {
-                let html = '';
-                grouped.forEach((items, meterId) => {
-                    const validItems = items.filter(i => i.x !== 0 && i.y !== 0);
-                    const countLabel = items.length > 1 ? `<span class="badge badge-info" style="padding:2px 8px; font-size:0.75rem;">${items.length} إحداثيات</span>` : '';
-                    const statusHtml = validItems.length > 0
-                        ? `<span style="font-size:0.8rem; color:var(--accent-green);"><i class="fa-solid fa-circle-check"></i> صالحة</span>`
-                        : `<span style="font-size:0.8rem; color:var(--accent-red);"><i class="fa-solid fa-triangle-exclamation"></i> مفقودة</span>`;
-
-                    html += `
-                        <div class="suggestion-item" onclick="selectMeterGroup('${meterId}')">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <strong>${meterId}</strong>
-                                ${countLabel}
-                            </div>
-                            ${statusHtml}
-                        </div>
-                    `;
-                });
-                suggestionsEl.innerHTML = html;
-                suggestionsEl.style.display = 'block';
-            } else {
-                suggestionsEl.style.display = 'none';
-            }
+                if (cached.size > 0) renderSuggestions(cached);
+                if (val.length < 4) {
+                    if (cached.size === 0) {
+                        suggestionsEl.innerHTML = '<div class="suggestion-item" style="cursor:default;">اكتب 4 أرقام على الأقل للبحث المباشر.</div>';
+                        suggestionsEl.style.display = 'block';
+                    }
+                    return;
+                }
+                if (!navigator.onLine) {
+                    if (cached.size === 0) renderSuggestions(cached);
+                    return;
+                }
+                if (cached.size === 0) {
+                    suggestionsEl.innerHTML = '<div class="suggestion-item" style="cursor:default;"><i class="fa-solid fa-spinner fa-spin"></i> جاري البحث...</div>';
+                    suggestionsEl.style.display = 'block';
+                }
+                try {
+                    const res = await apiGet('searchMeters&q=' + encodeURIComponent(val));
+                    if (searchInput.value.trim() !== val) return;
+                    if (res.status !== 'success') throw new Error(res.message || 'تعذر البحث');
+                    const seen = new Set(rawData.map(i => String(i.row_id)));
+                    for (const rec of (res.meters || [])) if (!seen.has(String(rec.row_id))) rawData.push(rec);
+                    rebuildMeterIndex();
+                    saveMetersToIDB(rawData).catch(() => {});
+                    const grouped = new Map();
+                    for (const rec of (res.meters || [])) {
+                        if (!grouped.has(rec.id)) grouped.set(rec.id, []);
+                        grouped.get(rec.id).push(rec);
+                    }
+                    renderSuggestions(grouped);
+                } catch (err) {
+                    if (cached.size === 0) {
+                        suggestionsEl.innerHTML = `<div class="suggestion-item" style="cursor:default;">${escapeHtml(err.message)}</div>`;
+                        suggestionsEl.style.display = 'block';
+                    }
+                }
+            }, 350);
         });
 
         clearSearchBtn.onclick = () => {
@@ -1298,7 +1386,7 @@
         });
 
         window.selectMeterGroup = function(meterId) {
-            const matches = rawData.filter(item => item.id === meterId);
+            const matches = meterIndex.get(String(meterId)) || [];
             if (matches.length === 0) return;
 
             currentMeterGroup = matches;
@@ -1321,7 +1409,7 @@
                     return `
                         <button type="button" class="coord-pill ${index === 0 ? 'active' : ''}" id="pill-${index}" onclick="renderSelectedRecord(${index})">
                             <i class="fa-solid ${isValid ? 'fa-location-dot' : 'fa-circle-exclamation'}"></i>
-                            إحداثية ${index + 1} (${rec.source || 'أساسي'})${verifiedTag}
+                            إحداثية ${index + 1} (${escapeHtml(rec.source || 'أساسي')})${verifiedTag}
                         </button>
                     `;
                 }).join('');
@@ -1355,8 +1443,8 @@
 
             const metaDiv = document.getElementById('coordMetaInfo');
             metaDiv.innerHTML = `
-                <span><i class="fa-solid fa-tag"></i> المصدر: <strong>${record.source || 'أساسي'}</strong></span>
-                ${record.notes ? `<span><i class="fa-solid fa-note-sticky"></i> ملاحظة: <strong>${record.notes}</strong></span>` : ''}
+                <span><i class="fa-solid fa-tag"></i> المصدر: <strong>${escapeHtml(record.source || 'أساسي')}</strong></span>
+                ${record.notes ? `<span><i class="fa-solid fa-note-sticky"></i> ملاحظة: <strong>${escapeHtml(record.notes)}</strong></span>` : ''}
             `;
 
             const isValid = record.x !== 0 && record.y !== 0;
@@ -1494,8 +1582,8 @@ ${shareData.url}`);
             const yVal = parseFloat(document.getElementById('suggY').value);
             const notesVal = document.getElementById('suggNotes').value.trim();
 
-            if (isNaN(xVal) || isNaN(yVal)) {
-                alert('الرجاء إدخال قيم صحيحة لخط الطول (X) وخط العرض (Y).');
+            if (!isValidSaudiCoord(xVal, yVal)) {
+                alert('الرجاء إدخال إحداثيات صحيحة داخل السعودية: خط الطول (X) بين 34 و56، وخط العرض (Y) بين 16 و33.');
                 return;
             }
             if (!getApiUrl()) {
@@ -1552,14 +1640,14 @@ ${shareData.url}`);
                     pendingUsersDiv.innerHTML = pendingUsers.map(u => `
                         <div class="admin-list-item">
                             <div>
-                                <strong>الرقم الوظيفي: ${u.emp_id}</strong> ${u.name ? `(${u.name})` : ''}
-                                <div style="font-size:0.78rem; color:var(--text-muted);">تاريخ الطلب: ${u.created_at.split('T')[0]}</div>
+                                <strong>الرقم الوظيفي: ${escapeHtml(u.emp_id)}</strong> ${u.name ? `(${escapeHtml(u.name)})` : ''}
+                                <div style="font-size:0.78rem; color:var(--text-muted);">تاريخ الطلب: ${escapeHtml(String(u.created_at || '').split('T')[0])}</div>
                             </div>
                             <div style="display:flex; gap:6px;">
-                                <button class="btn btn-sm btn-nav" onclick="handleUserStatus('${u.emp_id}', 'approved')">
+                                <button class="btn btn-sm btn-nav" onclick="handleUserStatus(decodeURIComponent('${encodeURIComponent(u.emp_id)}'), 'approved')">
                                     <i class="fa-solid fa-check"></i> موافقة وتفعيل
                                 </button>
-                                <button class="btn btn-sm btn-reset" onclick="handleUserStatus('${u.emp_id}', 'blocked')">
+                                <button class="btn btn-sm btn-reset" onclick="handleUserStatus(decodeURIComponent('${encodeURIComponent(u.emp_id)}'), 'blocked')">
                                     <i class="fa-solid fa-ban"></i> رفض
                                 </button>
                             </div>
@@ -1574,23 +1662,23 @@ ${shareData.url}`);
                     suggDiv.innerHTML = pendingSugg.map(s => `
                         <div class="admin-list-item">
                             <div>
-                                <strong>تجهيز رقم: ${s.meter_id}</strong>
+                                <strong>تجهيز رقم: ${escapeHtml(s.meter_id)}</strong>
                                 <div style="font-size:0.82rem; direction:ltr; text-align:right;">Y: ${s.y} , X: ${s.x}</div>
                                 <div style="font-size:0.78rem; color:var(--text-muted);">
-                                    مقترح من: <strong>${s.submitted_by}</strong> ${s.notes ? `| ملاحظة: ${s.notes}` : ''}
+                                    مقترح من: <strong>${escapeHtml(s.submitted_by)}</strong> ${s.notes ? `| ملاحظة: ${escapeHtml(s.notes)}` : ''}
                                 </div>
                             </div>
                             <div style="display:flex; gap:6px; flex-wrap:wrap;">
                                 <a href="https://www.google.com/maps?q=${s.y},${s.x}" target="_blank" class="btn btn-sm btn-outline">
                                     <i class="fa-solid fa-map"></i> معاينة
                                 </a>
-                                <button class="btn btn-sm btn-nav" onclick="handleSuggestion('${s.sugg_id}', 'keep_both')" title="إضافتها كإحداثية إضافية مع الإبقاء على السابقة">
+                                <button class="btn btn-sm btn-nav" onclick="handleSuggestion(decodeURIComponent('${encodeURIComponent(s.sugg_id)}'), 'keep_both')" title="إضافتها كإحداثية إضافية مع الإبقاء على السابقة">
                                     <i class="fa-solid fa-plus"></i> اعتماد كإضافية
                                 </button>
-                                <button class="btn btn-sm btn-gmaps" onclick="handleSuggestion('${s.sugg_id}', 'replace')" title="اعتمادها وحذف القديمة">
+                                <button class="btn btn-sm btn-gmaps" onclick="handleSuggestion(decodeURIComponent('${encodeURIComponent(s.sugg_id)}'), 'replace')" title="اعتمادها وحذف القديمة">
                                     <i class="fa-solid fa-arrows-rotate"></i> استبدال القديمة
                                 </button>
-                                <button class="btn btn-sm btn-reset" onclick="handleSuggestion('${s.sugg_id}', 'reject')">
+                                <button class="btn btn-sm btn-reset" onclick="handleSuggestion(decodeURIComponent('${encodeURIComponent(s.sugg_id)}'), 'reject')">
                                     رفض
                                 </button>
                             </div>
@@ -1601,9 +1689,9 @@ ${shareData.url}`);
                 const appUsersDiv = document.getElementById('approvedUsersList');
                 appUsersDiv.innerHTML = approvedUsers.map(u => `
                     <div class="admin-list-item" style="padding:8px 12px;">
-                        <span><strong>${u.emp_id}</strong> ${u.name ? `- ${u.name}` : ''} [${u.role === 'admin' ? 'مسؤول' : 'فني'}]</span>
+                        <span><strong>${escapeHtml(u.emp_id)}</strong> ${u.name ? `- ${escapeHtml(u.name)}` : ''} [${u.role === 'admin' ? 'مسؤول' : 'فني'}]</span>
                         ${u.emp_id !== '75512' ? `
-                            <button class="btn btn-sm btn-reset" onclick="handleUserStatus('${u.emp_id}', 'blocked')">إيقاف</button>
+                            <button class="btn btn-sm btn-reset" onclick="handleUserStatus(decodeURIComponent('${encodeURIComponent(u.emp_id)}'), 'blocked')">إيقاف</button>
                         ` : '<span class="badge badge-success">المالك</span>'}
                     </div>
                 `).join('');
@@ -1668,11 +1756,12 @@ ${shareData.url}`);
             if (val && val.startsWith('http')) window.open(val, '_blank');
         };
 
-        document.getElementById('downloadTemplateBtn').onclick = () => {
+        document.getElementById('downloadTemplateBtn').onclick = async () => {
+            await loadSheetJs();
             const templateData = [
-                { id: "5011746992", x: 49.771015, y: 25.389549, source: "أساسي", notes: "الموقع الرئيسي" },
-                { id: "5011746992", x: 49.771250, y: 25.389710, source: "إضافي", notes: "بوابة الخدمة (مثال لتعدد الإحداثيات)" },
-                { id: "5011781552", x: 0, y: 0, source: "أساسي", notes: "مثال لإحداثية مفقودة" }
+                { id: "5000000001", x: 49.000000, y: 25.000000, source: "أساسي", notes: "مثال فقط" },
+                { id: "5000000001", x: 49.000100, y: 25.000100, source: "إضافي", notes: "مثال لتعدد الإحداثيات" },
+                { id: "5000000002", x: 0, y: 0, source: "أساسي", notes: "مثال لإحداثية مفقودة" }
             ];
             const ws = XLSX.utils.json_to_sheet(templateData);
             const wb = XLSX.utils.book_new();
@@ -1680,7 +1769,8 @@ ${shareData.url}`);
             XLSX.writeFile(wb, "SEC_Meters_Template.xlsx");
         };
 
-        document.getElementById('excelFileInput').onchange = function(e) {
+        document.getElementById('excelFileInput').onchange = async function(e) {
+            await loadSheetJs();
             const file = e.target.files[0];
             if (!file) return;
 
@@ -1740,6 +1830,7 @@ ${shareData.url}`);
                     } else {
                         if (replaceAll) rawData = parsed;
                         else rawData.push(...parsed);
+                        rebuildMeterIndex();
                         await saveMetersToIDB(rawData);
                         alert(`✅ تم حفظ ${parsed.length} سجل محلياً بنجاح!`);
                     }
@@ -1753,7 +1844,19 @@ ${shareData.url}`);
             reader.readAsArrayBuffer(file);
         };
 
-        document.getElementById('exportBtn').onclick = () => {
+        document.getElementById('exportBtn').onclick = async () => {
+            await loadSheetJs();
+            if (!confirm('تصدير كافة البيانات يجلب قاعدة البيانات كاملة وقد يستغرق وقتاً. متابعة؟')) return;
+            showToast('جاري جلب كافة البيانات للتصدير...');
+            try {
+                const res = await apiGet('getData');
+                if (res.status !== 'success') throw new Error(res.message || 'تعذر جلب البيانات');
+                rawData = res.meters || [];
+                rebuildMeterIndex();
+            } catch (err) {
+                alert(err.message);
+                return;
+            }
             if (!rawData || rawData.length === 0) {
                 alert('لا توجد بيانات لتصديرها!');
                 return;
@@ -1779,8 +1882,8 @@ ${shareData.url}`);
             const yVal = parseFloat(document.getElementById('manualY').value);
             const notesVal = document.getElementById('manualNotes').value.trim();
 
-            if (!idVal || isNaN(xVal) || isNaN(yVal)) {
-                alert('الرجاء إدخال رقم التجهيزات وقيم صحيحة لـ X و Y.');
+            if (!idVal || !isValidSaudiCoord(xVal, yVal)) {
+                alert('الرجاء إدخال رقم التجهيزات وإحداثيات صحيحة داخل السعودية (X بين 34 و56، وY بين 16 و33).');
                 return;
             }
 
@@ -1798,6 +1901,7 @@ ${shareData.url}`);
                 }
             } else {
                 rawData.push(newRec);
+                rebuildMeterIndex();
                 await saveMetersToIDB(rawData);
                 showToast(`✅ تم حفظ التجهيز (${idVal}) محلياً!`);
             }
